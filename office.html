@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 7 (Dec 14)<span id="cardCal"></span></p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 8 (Dec 14)<span id="cardCal"></span></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4681,11 +4681,13 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     const faceHtml = new XMLSerializer().serializeToString(clone);
     const mk = extra => '<div class="inv"><style>' + cardCss() + '</style><div class="flip"><div class="flip-inner">' + faceHtml + extra + '</div></div></div>';
     const cover = '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#f0f;z-index:2147483647"></div>';
+    DBG.push('snapshot start');
     const k = await measureK(mk(cover));     // some iPhones draw the real card at half size: measure it, then scale the card up to match
     const src = cardSvg(mk(""), k);
     await loadImg(src);           // first load warms up the fonts
     await sleep(120);
-    return fitCard(await loadImg(src));
+    const im = await loadImg(src); DBG.push('image ' + (im.naturalWidth || im.width) + 'x' + (im.naturalHeight || im.height) + ' k=' + k.toFixed(2));
+    return fitCard(im);
   }
 
   let isApple_ = null;
@@ -4695,9 +4697,19 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>');
   }
+  const DBG = []; const DEBUG_ALERT = true;   // test builds only: pop up what the phone measured
   function say(note) {      // the little readout at the bottom of Help (Tasks tab)
+    DBG.push(note);
     try { window.__cardCal = note; const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
     try { localStorage.setItem("noelCardCal", note); } catch (e) {}
+  }
+  function dbgShow() {
+    try {
+      if (!DEBUG_ALERT) return;
+      const ua = (navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || "?";
+      alert("Card test (send me a photo of this)\niOS " + ua + " · pixel density " + (window.devicePixelRatio || "?") + "\n" + (DBG.length ? DBG.slice(-8).join("\n") : "test did not run"));
+      DBG.length = 0;
+    } catch (e) {}
   }
   // Draw the REAL card with a solid block over it, exactly the way the picture is drawn, and see how much of the picture the block fills.
   // 100% = normal. 50% = this phone draws it half size, so the card is scaled up by 2 to match.
@@ -4859,6 +4871,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
         // keep drawing even if a frame is missed (e.g. screen dims)
       });
       rec.stop(); await done;
+      dbgShow();
       try { src && src.stop(); } catch (e) {}
       stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
       const mime = type.split(";")[0];
@@ -4868,6 +4881,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     // front and inside, side by side
     async picture({ buildEl }) {
       const { front, inside } = await cardImages(buildEl);
+      dbgShow();
       const c = document.createElement("canvas"); c.width = 1600; c.height = 1180;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#FBF6EC"; ctx.fillRect(0, 0, c.width, c.height);
