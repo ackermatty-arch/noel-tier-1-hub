@@ -4764,12 +4764,14 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
         } catch (e) { src = null; }              // no music is better than no video
       }
       const DUR = 10, FLIP_AT = 3, FLIP = 1.2;
-      const cw = 540, ch = 756, cx = 360, cy = 660;
+      const cx = 360;   // big card that opens up to fill the phone screen
       const draw = t => {
         background(ctx, t, kicker);
         const fade = Math.min(1, t / .6);
         ctx.globalAlpha = fade;
         const p = Math.min(1, Math.max(0, (t - FLIP_AT) / FLIP)), e = ease(p);
+        const g = ease(Math.min(1, Math.max(0, (t - FLIP_AT - FLIP - .3) / 1.8)));
+        const cw = 640 + 80 * g, ch = cw * 1.4, cy = 680 - 40 * g;
         if (p < .5) drawCard(ctx, front, cx, cy, cw, ch, Math.cos(e * Math.PI));
         else drawCard(ctx, inside, cx, cy, cw, ch, -Math.cos(e * Math.PI));
         ctx.globalAlpha = Math.max(0, Math.min(1, (t - (DUR - .6)) / .6));   // soft fade to pine at the end
