@@ -9867,7 +9867,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
       if (rec !== me || e.error === "aborted") return;
       const msg = {
         "not-allowed": (/iPhone|iPad/.test(navigator.userAgent) ? "Microphone is blocked. In Safari tap the aA icon (left of the address), choose Website Settings, set Microphone to Allow, then reload. Also check Settings > Apps > Safari > Microphone." : "Microphone access is off. Allow it in your browser settings to use voice."),
-        "service-not-allowed": "Voice isn't available here. Try opening the app in Safari or Chrome.",
+        "service-not-allowed": /iPhone|iPad/.test(navigator.userAgent) ? "Voice is switched off on this phone. Open Settings, then Siri, then Talk to Siri, and turn on Press Side Button for Siri. Then close this app and open it again." : "Voice isn't available here. Try opening the app in Safari or Chrome.",
         "no-speech": "I didn't hear anything. Tap the mic and try again.",
         "network": "Voice needs an internet connection.",
         "audio-capture": "I couldn't find a microphone."
