@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 5 (Dec 14)<span id="cardCal"></span></p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 6 (Dec 14)<span id="cardCal"></span></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4663,7 +4663,11 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       ".inv{width:" + W + "px!important;margin:0!important}" +
       ".inv .flip-inner{transform:none!important;width:" + W + "px;height:" + H + "px}" +
       ".inv .face{transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}" +
-      ".inv .rsvp,.inv .rsvp-name,.inv .hint{display:none!important}";
+      ".inv .rsvp,.inv .rsvp-name,.inv .hint{display:none!important}" +
+      // iPhone Safari draws 3D-flip layers at half size inside this kind of picture, so switch the 3D styling off here
+      ".inv .flip{perspective:none!important;-webkit-perspective:none!important}" +
+      ".inv .flip-inner{transform-style:flat!important;-webkit-transform-style:flat!important;will-change:auto!important}" +
+      ".inv .face{will-change:auto!important}";
     return cssCache;
   }
 
@@ -4696,7 +4700,8 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     return calibP || (calibP = (async () => {
       let k = 1, note = "";
       try {
-        const src = cardSvg('<div style="width:' + W + 'px;height:' + H + 'px;background:#f0f"></div>', 1);
+        const src = cardSvg('<div class="inv"><style>' + cardCss() + '</style><div class="flip"><div class="flip-inner">' +
+          '<div class="face front" style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#f0f"></div></div></div></div>', 1);
         await loadImg(src); await sleep(120);
         const img = await loadImg(src);
         const cw = W * 2, ch = H * 2;
@@ -4716,7 +4721,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
         k = isApple() ? Math.max(1, Math.min(4, window.devicePixelRatio || 1)) : 1;
         note = "could not measure, used " + k;
       }
-      try { const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
+      try { window.__cardCal = note; localStorage.setItem("noelCardCal", note); const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
       return k;
     })());
   }
@@ -4896,6 +4901,11 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   };
   window.NoelMedia = Media;
 })();
+</script>
+<script id="noel-cardcal">
+(function () { try { var h = document.getElementById("helpFold"); if (!h) return;
+  var show = function () { var n = ""; try { n = localStorage.getItem("noelCardCal") || ""; } catch (e) {} var el = document.getElementById("cardCal"); if (el && n) el.textContent = " · test: " + n; };
+  h.addEventListener("toggle", show); show(); } catch (e) {} })();
 </script>
 <script id="noel-meals-data">
 /* ============================================================
