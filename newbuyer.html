@@ -4634,7 +4634,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     const clone = face.cloneNode(true);
     const html = '<div xmlns="http://www.w3.org/1999/xhtml" class="inv"><style>' + cardCss() + '</style>' +
       '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W * 2 + '" height="' + H * 2 + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>';
     const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     await loadImg(src);           // first load warms up the fonts
