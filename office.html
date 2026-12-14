@@ -2927,6 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 3 (Dec 14)</p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4680,7 +4681,29 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     await loadImg(src);           // first load warms up the fonts
     await sleep(120);
-    return loadImg(src);
+    return fitCard(await loadImg(src));
+  }
+
+  // Some iPhones draw the card small inside the picture (or leave blank space around it).
+  // So measure where the card really is and crop to exactly that, then scale to full size.
+  function fitCard(img) {
+    try {
+      const nw = img.naturalWidth || W, nh = img.naturalHeight || H;
+      const c = document.createElement("canvas"); c.width = nw; c.height = nh;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, nw, nh);
+      const d = x.getImageData(0, 0, nw, nh).data;
+      let x0 = nw, y0 = nh, x1 = -1, y1 = -1;
+      for (let y = 0; y < nh; y++) for (let xx = 0; xx < nw; xx++) {
+        if (d[(y * nw + xx) * 4 + 3] > 24) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      if (x1 < 0 || bw < 40 || bh < 40) return img;                      // nothing found: leave it alone
+      if (bw >= nw * 0.94 && bh >= nh * 0.94) return img;                // already fills the picture
+      const ar = bw / bh; if (ar < 0.55 || ar > 0.95) return img;       // not card-shaped: leave it alone
+      const o = document.createElement("canvas"); o.width = W * 2; o.height = H * 2;
+      o.getContext("2d").drawImage(c, x0, y0, bw, bh, 0, 0, o.width, o.height);
+      return o;
+    } catch (e) { return img; }
   }
 
   // build the card off screen with the app's own renderer, then photograph both sides
