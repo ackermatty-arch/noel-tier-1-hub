@@ -21,6 +21,7 @@ on:
         options:
           - family   # Noël Tier 1 Hub
           - office   # Noëma Tier 1 Hub
+          - nais     # Naïs (year-round family celebrations)
       version:
         description: "App Store version number (leave 1.0 for a first release; use 1.0.1 etc. for an update)"
         type: string
@@ -75,6 +76,29 @@ jobs:
           cp office-assets/AppIcon-1024.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
           sed -i '' 's/Noël/Noëma/g' ios/App/App/Info.plist   # name under the icon + Face ID / microphone messages
           echo "BUNDLE_ID=com.noematier1hub.app" >> "$GITHUB_ENV"
+
+      - name: Switch to Naïs (year-round family celebrations)
+        if: github.event_name == 'workflow_dispatch' && inputs.edition == 'nais'
+        run: |
+          python3 - <<'PY'
+          import json, shutil, os
+          src = "nais/index.html"
+          html = open(src, encoding="utf-8").read()
+          if "capacitor.js" not in html:
+              html = html.replace("<head>", '<head>\n<script src="capacitor.js"></script>\n', 1)
+          os.makedirs("www-nais", exist_ok=True)
+          open("www-nais/index.html", "w", encoding="utf-8").write(html)
+          shutil.copy("node_modules/@capacitor/core/dist/capacitor.js", "www-nais")
+          p = "ios/App/App/capacitor.config.json"
+          c = json.load(open(p))
+          c.update({"appId": "com.naistier1hub.app", "appName": "Naïs", "backgroundColor": "#FAF7FC"})
+          c.setdefault("ios", {})["backgroundColor"] = "#FAF7FC"
+          json.dump(c, open(p, "w"), indent=2, ensure_ascii=False)
+          PY
+          rm -rf ios/App/App/public && cp -R www-nais ios/App/App/public
+          cp nais/AppIcon-1024.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+          sed -i '' 's/Noël/Naïs/g' ios/App/App/Info.plist
+          echo "BUNDLE_ID=com.naistier1hub.app" >> "$GITHUB_ENV"
 
       - name: Check build (simulator, unsigned)
         if: github.event_name == 'push'
