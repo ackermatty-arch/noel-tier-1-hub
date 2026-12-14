@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 4 (Dec 14)</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 5 (Dec 14)<span id="cardCal"></span></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4675,40 +4675,49 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   async function snapshot(face) {
     const clone = face.cloneNode(true);
     const k = await calib();      // some iPhones draw this kind of picture at half size: scale the card up to match
-    const html = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0">' +
-      '<div class="inv"><style>' + cardCss() + '</style>' +
-      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div></div>';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-      '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>';
-    const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const inner = '<div class="inv"><style>' + cardCss() + '</style>' +
+      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
+    const src = cardSvg(inner, k);
     await loadImg(src);           // first load warms up the fonts
     await sleep(120);
     return fitCard(await loadImg(src));
   }
 
-  // Self-test: draw a plain red square the same way the card is drawn, and see how much of the picture it fills.
+  // Self-test: draw a plain magenta card-sized block EXACTLY the way a card is drawn, and see how much of the picture it fills.
   // Filled 100% = normal. Filled 50% = this phone draws it half size, so the card is scaled up by 2 to match.
   let calibP = null;
+  const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function cardSvg(inner, k) {
+    const html = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0">' + inner + '</div>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>');
+  }
   function calib() {
     return calibP || (calibP = (async () => {
+      let k = 1, note = "";
       try {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><foreignObject x="0" y="0" width="100" height="100">' +
-          '<div xmlns="http://www.w3.org/1999/xhtml" style="width:100px;height:100px;background:#f00"></div></foreignObject></svg>';
-        const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-        await loadImg(src); await sleep(60);
+        const src = cardSvg('<div style="width:' + W + 'px;height:' + H + 'px;background:#f0f"></div>', 1);
+        await loadImg(src); await sleep(120);
         const img = await loadImg(src);
-        const c = document.createElement("canvas"); c.width = 200; c.height = 200;
-        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 200, 200);
-        const d = x.getImageData(0, 0, 200, 200).data;
+        const cw = W * 2, ch = H * 2;
+        const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
+        const d = x.getImageData(0, 0, cw, ch).data;
         let x1 = -1, y1 = -1;
-        for (let y = 0; y < 200; y++) for (let xx = 0; xx < 200; xx++) {
-          const i = (y * 200 + xx) * 4;
-          if (d[i + 3] > 128 && d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) { if (xx > x1) x1 = xx; if (y > y1) y1 = y; }
+        for (let y = 0; y < ch; y += 2) for (let xx = 0; xx < cw; xx += 2) {
+          const i = (y * cw + xx) * 4;
+          if (d[i + 3] > 128 && d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) { if (xx > x1) x1 = xx; if (y > y1) y1 = y; }
         }
-        const f = Math.min(x1 + 1, y1 + 1) / 200;
-        if (!(f > 0.15)) return 1;
-        return f < 0.95 ? Math.min(5, 1 / f) : 1;
-      } catch (e) { return 1; }
+        const f = Math.min((x1 + 1) / cw, (y1 + 1) / ch);
+        if (f > 0.15) { k = f < 0.95 ? Math.min(5, 1 / f) : 1; note = "measured " + f.toFixed(2); }
+        else throw new Error("no block found");
+      } catch (e) {
+        // could not measure: on an iPhone fall back to the screen's pixel density (the size it was seen drawn at)
+        k = isApple() ? Math.max(1, Math.min(4, window.devicePixelRatio || 1)) : 1;
+        note = "could not measure, used " + k;
+      }
+      try { const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
+      return k;
     })());
   }
 
