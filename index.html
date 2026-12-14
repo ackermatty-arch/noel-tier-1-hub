@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noël Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 6 (Dec 14)<span id="cardCal"></span></p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 7 (Dec 14)<span id="cardCal"></span></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4678,52 +4678,51 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   // one face (front or inside) → an image at 2× sharpness
   async function snapshot(face) {
     const clone = face.cloneNode(true);
-    const k = await calib();      // some iPhones draw this kind of picture at half size: scale the card up to match
-    const inner = '<div class="inv"><style>' + cardCss() + '</style>' +
-      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
-    const src = cardSvg(inner, k);
+    const faceHtml = new XMLSerializer().serializeToString(clone);
+    const mk = extra => '<div class="inv"><style>' + cardCss() + '</style><div class="flip"><div class="flip-inner">' + faceHtml + extra + '</div></div></div>';
+    const cover = '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#f0f;z-index:2147483647"></div>';
+    const k = await measureK(mk(cover));     // some iPhones draw the real card at half size: measure it, then scale the card up to match
+    const src = cardSvg(mk(""), k);
     await loadImg(src);           // first load warms up the fonts
     await sleep(120);
     return fitCard(await loadImg(src));
   }
 
-  // Self-test: draw a plain magenta card-sized block EXACTLY the way a card is drawn, and see how much of the picture it fills.
-  // Filled 100% = normal. Filled 50% = this phone draws it half size, so the card is scaled up by 2 to match.
-  let calibP = null;
-  const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let isApple_ = null;
+  const isApple = () => isApple_ === null ? (isApple_ = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) : isApple_;
   function cardSvg(inner, k) {
     const html = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0">' + inner + '</div>';
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>');
   }
-  function calib() {
-    return calibP || (calibP = (async () => {
-      let k = 1, note = "";
-      try {
-        const src = cardSvg('<div class="inv"><style>' + cardCss() + '</style><div class="flip"><div class="flip-inner">' +
-          '<div class="face front" style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;background:#f0f"></div></div></div></div>', 1);
-        await loadImg(src); await sleep(120);
-        const img = await loadImg(src);
-        const cw = W * 2, ch = H * 2;
-        const c = document.createElement("canvas"); c.width = cw; c.height = ch;
-        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
-        const d = x.getImageData(0, 0, cw, ch).data;
-        let x1 = -1, y1 = -1;
-        for (let y = 0; y < ch; y += 2) for (let xx = 0; xx < cw; xx += 2) {
-          const i = (y * cw + xx) * 4;
-          if (d[i + 3] > 128 && d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) { if (xx > x1) x1 = xx; if (y > y1) y1 = y; }
-        }
-        const f = Math.min((x1 + 1) / cw, (y1 + 1) / ch);
-        if (f > 0.15) { k = f < 0.95 ? Math.min(5, 1 / f) : 1; note = "measured " + f.toFixed(2); }
-        else throw new Error("no block found");
-      } catch (e) {
-        // could not measure: on an iPhone fall back to the screen's pixel density (the size it was seen drawn at)
-        k = isApple() ? Math.max(1, Math.min(4, window.devicePixelRatio || 1)) : 1;
-        note = "could not measure, used " + k;
+  function say(note) {      // the little readout at the bottom of Help (Tasks tab)
+    try { window.__cardCal = note; const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
+    try { localStorage.setItem("noelCardCal", note); } catch (e) {}
+  }
+  // Draw the REAL card with a solid block over it, exactly the way the picture is drawn, and see how much of the picture the block fills.
+  // 100% = normal. 50% = this phone draws it half size, so the card is scaled up by 2 to match.
+  async function measureK(coveredInner) {
+    let k = 1;
+    try {
+      const src = cardSvg(coveredInner, 1);
+      await loadImg(src); await sleep(120);
+      const img = await loadImg(src);
+      const cw = W * 2, ch = H * 2;
+      const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
+      const d = x.getImageData(0, 0, cw, ch).data;
+      let x1 = -1, y1 = -1;
+      for (let y = 0; y < ch; y += 2) for (let xx = 0; xx < cw; xx += 2) {
+        const i = (y * cw + xx) * 4;
+        if (d[i + 3] > 128 && d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) { if (xx > x1) x1 = xx; if (y > y1) y1 = y; }
       }
-      try { window.__cardCal = note; localStorage.setItem("noelCardCal", note); const el = document.getElementById("cardCal"); if (el) el.textContent = " · test: " + note; } catch (e) {}
-      return k;
-    })());
+      const f = Math.min((x1 + 1) / cw, (y1 + 1) / ch);
+      if (f > 0.15) { k = f < 0.95 ? Math.min(5, 1 / f) : 1; say("filled " + Math.round(f * 100) + "%, scale " + k.toFixed(2)); return k; }
+      say("block not found (" + Math.round(f * 100) + "%)");
+    } catch (e) {
+      say("could not measure: " + String((e && e.name) || e).slice(0, 40));
+    }
+    return isApple() ? Math.max(1, Math.min(4, window.devicePixelRatio || 1)) : 1;
   }
 
   // Some iPhones draw the card small inside the picture (or leave blank space around it).
