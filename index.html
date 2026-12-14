@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noël Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 3 (Dec 14)</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 4 (Dec 14)</p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4674,14 +4674,42 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   // one face (front or inside) → an image at 2× sharpness
   async function snapshot(face) {
     const clone = face.cloneNode(true);
-    const html = '<div xmlns="http://www.w3.org/1999/xhtml" class="inv"><style>' + cardCss() + '</style>' +
-      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
+    const k = await calib();      // some iPhones draw this kind of picture at half size: scale the card up to match
+    const html = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0">' +
+      '<div class="inv"><style>' + cardCss() + '</style>' +
+      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div></div>';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>';
     const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     await loadImg(src);           // first load warms up the fonts
     await sleep(120);
     return fitCard(await loadImg(src));
+  }
+
+  // Self-test: draw a plain red square the same way the card is drawn, and see how much of the picture it fills.
+  // Filled 100% = normal. Filled 50% = this phone draws it half size, so the card is scaled up by 2 to match.
+  let calibP = null;
+  function calib() {
+    return calibP || (calibP = (async () => {
+      try {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><foreignObject x="0" y="0" width="100" height="100">' +
+          '<div xmlns="http://www.w3.org/1999/xhtml" style="width:100px;height:100px;background:#f00"></div></foreignObject></svg>';
+        const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        await loadImg(src); await sleep(60);
+        const img = await loadImg(src);
+        const c = document.createElement("canvas"); c.width = 200; c.height = 200;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 200, 200);
+        const d = x.getImageData(0, 0, 200, 200).data;
+        let x1 = -1, y1 = -1;
+        for (let y = 0; y < 200; y++) for (let xx = 0; xx < 200; xx++) {
+          const i = (y * 200 + xx) * 4;
+          if (d[i + 3] > 128 && d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) { if (xx > x1) x1 = xx; if (y > y1) y1 = y; }
+        }
+        const f = Math.min(x1 + 1, y1 + 1) / 200;
+        if (!(f > 0.15)) return 1;
+        return f < 0.95 ? Math.min(5, 1 / f) : 1;
+      } catch (e) { return 1; }
+    })());
   }
 
   // Some iPhones draw the card small inside the picture (or leave blank space around it).
