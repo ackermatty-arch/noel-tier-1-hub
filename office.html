@@ -29,7 +29,7 @@
 (function () {
   try {
     if (!(/[?&]gate\b/.test(location.search) || /\.github\.io$/.test(location.hostname))) return;   // web link on github.io always asks for a code; the iPhone app never does
-    var PID = "R50l6czVk0FUZcS5IytS-Q==", MAXUSES = 2;   // Gumroad product id (empty = test codes only)
+    var PID = "Pl79c7dt-IaDAZBp7TQ7WA==", MAXUSES = 2;   // Gumroad product id (empty = test codes only)
     var KEY = "noel_web_unlock", OK = ["e9348050e693f78c9edf777b2f35a9799a0cfb56f5b877fd08a3343ef20c0d4f", "f441205f0d0d55e9c2a670bcdd1305dc5a0878bc8f6100eba85556a8c31b3af8"];   // test codes only
     var have = ""; try { have = window.localStorage.getItem(KEY) || ""; } catch (e) {}
     if (OK.indexOf(have) > -1 || /^gr:./.test(have)) return;
@@ -2847,7 +2847,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
     </div>
 
 
-    <details class="fold fam-only" id="printFold"><summary>Printable planner pages</summary>
+    <details class="fold" id="printFold"><summary>Printable planner pages</summary>
 
 
     <!-- ✏️ PRINTABLE PLANNERS: replace each href="#" with your PDF link -->
@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 11 (Dec 14)</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 12 (Dec 14)</p>
       <p><button type="button" class="btn" id="testPic" style="font-size:.8em">Make a test picture</button></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
@@ -4651,7 +4651,7 @@ document.addEventListener("click", async e => {
 </script>
 <script id="noel-canvas">
 /* ============================================================
-   🎨 NOËL CANVAS: draws the card or invitation for videos and pictures
+   🎨 NOËMA CANVAS: draws the card or invitation for videos and pictures
    directly onto a canvas (the same way Naïs does), so nothing is
    "photographed" and iPhones can't shrink it. Pictures of the art are
    plain SVG images; all words are drawn as text.
@@ -4751,7 +4751,7 @@ document.addEventListener("click", async e => {
     background(ctx, D, k);
     if (k === "noel") {
       const im = await artFor("noel", 446, 446);
-      stack([IMG(ctx, im, 446, 446), T(ctx, "NOËL", { size: 52, family: HEAD, color: "#E6E6E6", ls: 18, weight: 400 }), T(ctx, "Peace on earth, goodwill to all", { size: 26, family: HEAD, style: "italic", color: "rgba(230,230,230,.9)" })], 26, 40, H - 40);
+      stack([IMG(ctx, im, 446, 446), T(ctx, "NOËMA", { size: 52, family: HEAD, color: "#E6E6E6", ls: 18, weight: 400 }), T(ctx, "Peace on earth, goodwill to all", { size: 26, family: HEAD, style: "italic", color: "rgba(230,230,230,.9)" })], 26, 40, H - 40);
     } else if (k === "tree") {
       const im = await artFor("tree", 374, 411);
       stack([IMG(ctx, im, 374, 411), T(ctx, "Merry Christmas", { size: 96, family: SCRIPT, color: "#d9b45a", lh: 1.05 }), T(ctx, "AND A HAPPY NEW YEAR", { size: 22, family: HEAD, color: "#e8d9a8", ls: 6 })], 14, 40, H - 40);
@@ -4946,14 +4946,12 @@ document.addEventListener("click", async e => {
         } catch (e) { src = null; }              // no music is better than no video
       }
       const DUR = 10, FLIP_AT = 3, FLIP = 1.2;
-      const cx = 360;   // big card that opens up to fill the phone screen
+      const cw = 540, ch = 756, cx = 360, cy = 660;
       const draw = t => {
         background(ctx, t, kicker);
         const fade = Math.min(1, t / .6);
         ctx.globalAlpha = fade;
         const p = Math.min(1, Math.max(0, (t - FLIP_AT) / FLIP)), e = ease(p);
-        const g = ease(Math.min(1, Math.max(0, (t - FLIP_AT - FLIP - .3) / 1.8)));
-        const cw = 640 + 80 * g, ch = cw * 1.4, cy = 680 - 40 * g;
         if (p < .5) drawCard(ctx, front, cx, cy, cw, ch, Math.cos(e * Math.PI));
         else drawCard(ctx, inside, cx, cy, cw, ch, -Math.cos(e * Math.PI));
         ctx.globalAlpha = Math.max(0, Math.min(1, (t - (DUR - .6)) / .6));   // soft fade to pine at the end
@@ -8652,8 +8650,7 @@ NoelVault.ready().then(() => NoelLock.check()).then(() => {
      its own saved data, switched from the bar under the header.
      ============================================================ */
   const EDITION = window.NOEL_EDITION === "office" ? "office" : "family";
-  const SPACE_Q = (/[?&]space=(family|office)\b/.exec(location.search) || [])[1];
-  const SPACE = EDITION === "office" && (SPACE_Q ? SPACE_Q === "office" : NoelVault.getItem("xmasHub_space") !== '"family"') ? "office" : "family";   // the Office edition opens in Office until the buyer switches
+  const SPACE = EDITION === "office" && NoelVault.getItem("xmasHub_space") !== '"family"' ? "office" : "family";   // the Office edition opens in Office until the buyer switches
   // Change the prefix if you sell several hub apps, so their saved data never mixes.
   const PREFIX = SPACE === "office" ? "xmasHub_office_" : "xmasHub_";
   NoelNative.offset = SPACE === "office" ? 20000 : 0;   // 📱 office reminders use their own phone-alarm ids
@@ -11393,10 +11390,10 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
       const b = e.target.closest("[data-space]"); if (!b || b.dataset.space === SPACE) return;
       NoelVault.setItem("xmasHub_space", JSON.stringify(b.dataset.space));
       try { await NoelVault.flush(); } catch (err) {}
-      document.body.classList.add("space-switching"); if (window.NOEL_FRESH) { const u = new URL(location.href); u.searchParams.set("space", b.dataset.space); location.replace(u.toString()); } else location.reload();
+      document.body.classList.add("space-switching"); location.reload();
     });
   }
-  function openWelcome() { if (EDITION === "office") { $("#welcomeAsk").textContent = SPACE === "office" ? "Welcome to the Office side. Let's set up your company." : "Welcome to the Family side. Let's set up your family."; } $("#familyInput").value = family; pickedMode = hubMode; syncModePick(hubMode); $("#welcomeOverlay").classList.add("show"); }
+  function openWelcome() { $("#familyInput").value = family; pickedMode = hubMode; syncModePick(hubMode); $("#welcomeOverlay").classList.add("show"); }
   if (/[?&]welcome\b/.test(location.search)) setTimeout(() => openWelcome(), 600);   // 👋 ?welcome on the link shows the welcome page again
 
   /* ============================================================
@@ -11737,7 +11734,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     }
     $$("#helpChips .chip.on, #ideaChips .chip.on").forEach(c => c.classList.remove("on")); $("#ideaText").value = ""; revStars = 0; $$("#revStars button").forEach(x => x.classList.remove("on"));
   });
-  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["thanks", "🌼"]];   // Christmas, New Year and thank-you (other seasons live in Naïs)
+  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["thanks", "🌼"]];   // Christmas and New Year only (other seasons live in Naïs)
   let ecard = load("ecard", { d: "noel", to: "", msg: "Wishing you a season full of warmth, laughter and love.", fr: "" });
   if (!CARD_LIST.some(c => c[0] === ecard.d)) ecard.d = "noel";
   const defaultFrom = () => familyTitle(family) ? (hubMode === "company" ? "Warm wishes from everyone at " : "Love, ") + familyTitle(family) : "";
@@ -12344,7 +12341,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     if (confirm("Save a backup of your Noëma lists?\n\nA backup lets you bring everything back on a new phone, or after deleting the app.")) { showView("tasks"); const f = $("#safeFold"); if (f) f.open = true; setTimeout(() => $("#backupCard").scrollIntoView({ behavior: "smooth", block: "center" }), 200); }
   }, 6000);
   $("#backupSave").addEventListener("click", async () => {
-    const name = `Noema-Tier-1-Hub-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const name = `Noel-Tier-1-Hub-Backup-${new Date().toISOString().slice(0, 10)}.json`;
     const blob = new Blob([backupText()], { type: "application/json" });
     const done = () => { save("lastBackup", Date.now()); showLastBackup(); toast("💾 Backup saved"); };
     if (NoelNative.isNative()) {   // 📱 iPhone: share sheet → Save to Files, AirDrop, email…
@@ -15688,7 +15685,7 @@ const PC_DESIGNS = [
     if (t.closest("#budClear")) {   // 🧹 one-tap fresh budget (people, gifts and meal plans stay)
       if (!confirm("Clear this budget?\n\nThis removes your budget amounts, the spending you added, the spending chart and Shared costs.\n\nYour gift people, gifts and meal plans stay.\n\nThis can't be undone.")) return;
       budget.limit = 0; budget.cats = {}; budget.expenses = []; budget.daily = {}; budget.shared = null;
-      gifts.budget = 0; gifts.people.forEach(p => { p.cap = 0; }); save("gifts", gifts); foodBudget.limit = 0; foodBudget.items = []; save("foodBudget", foodBudget);
+      gifts.budget = 0; save("gifts", gifts); foodBudget.limit = 0; save("foodBudget", foodBudget);
       saveBudget(); renderBudget(); toast("🧹 Budget cleared"); return;
     }
     const tb = t.closest("[data-btab]"); if (tb) { budget.tab = tb.dataset.btab; saveBudget(); renderBudget(); if (tb.dataset.bnext) scrollTo(0, 0); return; }
@@ -15988,7 +15985,7 @@ const PC_DESIGNS = [
     { id: "costume", name: "Costume or pumpkin contest", m: 10, cat: "team", start: "15:00", end: "16:30", acts: ["games", "sweater"], theme: "Fall fun", sign: "Costume contest. Vote at 3:30.", chk: [[14, "Pick the date and the rules"], [7, "Send the invitation"], [3, "Buy small prizes"], [0, "Set up voting slips and snacks"]] },
     { id: "thanksgiving", name: "Thanksgiving potluck", m: 11, cat: "cele", start: "12:00", end: "13:30", acts: ["potluck"], theme: "Gratitude", hint: "The date differs by country. Check yours.", sign: "Thankful for this team.", chk: [[21, "Pick the date and the room"], [14, "Send the potluck sign-up sheet"], [7, "Remind people what is still needed"], [2, "Gather plates, cutlery and serving spoons"], [0, "Set up the table and share what you are thankful for"]] },
     { id: "drive", name: "Food or toy drive", m: 11, cat: "comm", start: "09:00", end: "17:00", acts: ["charity"], sign: "Drop your donation here.", chk: [[28, "Choose the charity and ask what they need"], [21, "Set a goal"], [14, "Announce it and put out a collection box"], [3, "Remind the team"], [0, "Count and deliver the donations"]] },
-    { id: "holiday", name: "Holiday Party", m: 12, cat: "cele", start: "17:00", end: "21:00", acts: ["potluck", "gifts", "awards", "games"], theme: "", sign: "Happy holidays!", chk: (typeof OFFICE_PHASES !== "undefined" ? [["os", 56], ["on", 35], ["o2", 14], ["o1", 7], ["od", 0]].reduce((acc, [pid, d]) => acc.concat(((OFFICE_PHASES.find(p => p.id === pid) || { tasks: [] }).tasks).map(t => [d, t.text])), []) : [[56, "Get the budget and date approved"], [14, "Order food and drinks"], [7, "Confirm the headcount and allergies"], [0, "Set up and celebrate"]]) },
+    { id: "holiday", name: "Holiday Party", m: 12, cat: "cele", start: "17:00", end: "21:00", acts: ["potluck", "gifts", "awards", "games"], theme: "", sign: "Happy holidays!", chk: [[56, "Get the budget and date approved"], [42, "Book the venue or caterer"], [28, "Send the save-the-date"], [21, "Plan activities and the gift exchange"], [14, "Order food and drinks"], [7, "Confirm the headcount and allergies"], [2, "Print signs and certificates"], [0, "Set up and celebrate"]] },
     { id: "custom", name: "My own event", m: 0, cat: "cele", start: "12:00", end: "13:30", acts: [], sign: "", chk: OY_GEN }
   ];
   let oy = load("officeyear", null) || { events: [], active: "", people: [], budget: 0, gift: 0, sub: "cal", year: new Date().getFullYear(), fired: {} };
@@ -16021,7 +16018,7 @@ const PC_DESIGNS = [
   const oyCost = e => e.id === oy.active ? offTotal() : ((e.snap && e.snap.costs) || []).reduce((a, c) => a + (+c.cost || 0), 0);
   const oyBudgetOf = e => e.id === oy.active ? (+off.ev.budget || 0) : ((e.snap && e.snap.ev && +e.snap.ev.budget) || 0);
   const OFF_QUICK = [[28, "Pick the date and time (ask the team if you need to)"], [28, "Set the budget: cost per person × number of people"], [21, "Book the venue or order the food"], [14, "Send the invite and ask about allergies and dietary needs"], [7, "Confirm the headcount and pay any deposits"], [2, "Reconfirm with the vendor and remind the team"], [0, "Event day: set up 30 minutes early and enjoy it"], [0, "Right after: thank the team and note what worked"]];
-  const offChk = () => { if (off.quick) { if (!off.qchk) off.qchk = OFF_QUICK.map(([d, t]) => ({ id: uid(), d, t, done: 0 })); return off.qchk; } if (!off.chk || ((off.oyType || "holiday") === "holiday" && off.chk.length <= 8 && !off.chkV)) { const old = off.chk || []; off.chkV = 2; off.chk = oyType(off.oyType || "holiday").chk.map(([d, t]) => ({ id: uid(), d, t, done: (old.find(o => o.t === t) || {}).done || 0 })); } return off.chk; };
+  const offChk = () => { if (off.quick) { if (!off.qchk) off.qchk = OFF_QUICK.map(([d, t]) => ({ id: uid(), d, t, done: 0 })); return off.qchk; } if (!off.chk) off.chk = oyType(off.oyType || "holiday").chk.map(([d, t]) => ({ id: uid(), d, t, done: 0 })); return off.chk; };
   const oyDue = c => off.ev.date ? oyAdd(off.ev.date, -c.d) : "";
   function oyMake(typeId, o) {
     o = o || {}; oySyncCur(); const T = oyType(typeId), cur = oy.events.find(x => x.id === oy.active); if (cur) cur.snap = oyCopy(off);
@@ -16040,7 +16037,7 @@ const PC_DESIGNS = [
   const OC_AFTER = ["Send a thank-you note to the team", "Share the photos", "Return rentals and tidy up", "Hand in receipts (Budget › Reimbursement list)", "Write notes on what worked for next year"];
   window.officeTaskInfo = () => {
     if (SPACE !== "office") return null;
-    const T = off.oyType || "holiday";
+    const T = off.oyType || "holiday"; if (T === "holiday" && !off.quick) return { phases: null, label: "Holiday Party" };
     const C = offChk().slice().sort((a, b) => b.d - a.d), id = oy.active || "x";
     const B = [["w4", "📅", "A month or more before", c => c.d >= 28], ["w2", "🗓️", "2–3 weeks before", c => c.d >= 14 && c.d < 28], ["w1", "📨", "1–2 weeks before", c => c.d >= 7 && c.d < 14], ["wf", "🛒", "The final week", c => c.d >= 1 && c.d < 7], ["wd", "🎉", "Event day", c => c.d < 1]];
     const phases = B.map(([pid, icon, title, f]) => ({ id: "oc" + pid, icon, title, tasks: C.filter(f).map(c => { checks["oc-" + c.id] = !!c.done || undefined; if (!c.done) delete checks["oc-" + c.id]; return { id: "oc-" + c.id, text: c.t }; }) })).filter(p => p.tasks.length);
@@ -16063,20 +16060,9 @@ const PC_DESIGNS = [
     oyMake(e.type, { base: src, date, month: e.month, year: y, name: src.ev.name }); oy.year = y; saveOy(); renderOffice(); window.scrollTo(0, 0); toast("🔁 Planned again for " + y + ". Vendors and the room are copied over");
   }
   function oyRemove(id) {
-    const e = oy.events.find(x => x.id === id); if (!e) return;
+    const e = oy.events.find(x => x.id === id); if (!e || id === oy.active) return;
     if (!confirm(`Remove "${e.name}" from your year? Its plan and costs are deleted.`)) return;
-    if (id === oy.active) {
-      const t = oy.events.find(x => x.id !== id && x.snap);
-      if (t) { const past = oyMergePast(off.past || [], t.snap.past || []); off = t.snap; off.past = past; t.snap = null; oy.active = t.id; oy.events = oy.events.filter(x => x.id !== id); }
-      else {
-        off = { tab: "event", ev: { name: "Holiday Party", date: "", start: "17:00", end: "21:00", venue: "", address: "", headcount: 20, budget: 0, theme: "", dress: "", giftLimit: 25, organizer: "", approver: "", approverEmail: "", notes: "" },
-          acts: { potluck: 1, gifts: 1, awards: 1, games: 1 }, costs: [], team: [], appr: { status: "draft", log: [], followDays: 3 },
-          pot: [], awards: OFF_AWARDS.slice(0, 8).map(t => ({ id: uid(), t, w: "" })), wrap: { worked: "", change: "" }, past: off.past || [], fired: {} };
-        oy.events = []; oy.active = ""; oyEnsure();
-      }
-      off.tab = "event"; saveOff(); offSync(); document.body.classList.toggle("co-kids", off.ev.who === "family");
-    } else oy.events = oy.events.filter(x => x.id !== id);
-    saveOy(); renderOffice(); renderCoDash();
+    oy.events = oy.events.filter(x => x.id !== id); saveOy(); renderOffice();
   }
   // ---------- 🎂 people ----------
   function oyMilestones(days) {
@@ -16132,7 +16118,7 @@ const PC_DESIGNS = [
       <div class="oy-yr"><button type="button" data-oyyr="-1" aria-label="Previous year">‹</button><b>${Y}</b><button type="button" data-oyyr="1" aria-label="Next year">›</button></div>
       <p class="host-rem">Tap an event to open it. Tap a suggestion to add it to your year, with a ready checklist.</p>
       <div class="oy-year">${OY_MONTHS.map((mn, i) => { const m = i + 1, here = evs.filter(e => e.month === m), sug = OY_TYPES.filter(t => t.m === m && !used.has(t.id));
-        return `<div class="oy-m${m === curM ? " now" : ""}"><h4>${mn}</h4>${here.map(e => `<div class="oy-e${e.id === oy.active ? " on" : ""}"><button type="button" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${e.date ? oyDay(e.date) : "date not set"} · ${money(oyCost(e))}</small></button><button type="button" class="icon-btn" data-oyrm="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button></div>${Y <= now.getFullYear() ? `<button type="button" class="classy-link oy-rep" data-oyrep="${e.id}">Plan again in ${Y + 1}</button>` : ""}`).join("")}
+        return `<div class="oy-m${m === curM ? " now" : ""}"><h4>${mn}</h4>${here.map(e => `<div class="oy-e${e.id === oy.active ? " on" : ""}"><button type="button" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${e.date ? oyDay(e.date) : "date not set"} · ${money(oyCost(e))}</small></button>${e.id === oy.active ? "" : `<button type="button" class="icon-btn" data-oyrm="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button>`}</div>${Y <= now.getFullYear() ? `<button type="button" class="classy-link oy-rep" data-oyrep="${e.id}">Plan again in ${Y + 1}</button>` : ""}`).join("")}
           ${sug.map(t => `<button type="button" class="oy-s" data-oyadd="${t.id}" data-oym="${m}"${t.hint ? ` title="${esc(t.hint)}"` : ""}>+ ${esc(t.name)}</button>`).join("")}</div>`; }).join("")}</div>
       <form class="card pt-card org-ev-form" id="oyAddForm" autocomplete="off"><h3>➕ Add my own</h3>
         <input class="input" name="name" maxlength="50" placeholder="Event name, e.g. Team trivia afternoon">
@@ -17210,7 +17196,7 @@ const PC_DESIGNS = [
       blk("Who's invited", line(OFF_WHO.map(w => esc(w[2])).join(dot))) +
       blk("Where", line(`In the office${dot}Rent a venue${dot}Team outing${dot}Someone's home`)) +
       `<h3 class="menu-group">Food</h3>` +
-      blk("Feed everyone", line(`Appetizers we make${dot}Catered or ordered in${dot}Potluck${dot}The venue provides it`)) +
+      blk("Feed everyone", line(`Appetizers we make${dot}Catered or ordered in${dot}Potluck${dot}The venue provides it`) + `<p class="menu-sub2">Menu, amounts, cost and shopping list included</p>`) +
       `<h3 class="menu-group">Drinks</h3>` +
       blk("No alcohol", line(`Sparkling Cranberry-Orange Punch${dot}Cucumber-Mint Lime Spritz${dot}Hot Spiced Apple Cider${dot}Coffee and tea`)) +
       blk("Alcohol served", line(`Wine${dot}Beer${dot}Sparkling wine for the toast`) + `<p class="menu-drinks"><b>Always</b> non-alcoholic choices too</p><p class="menu-sub2">Not sure? We write the question to ask your boss</p>`) +

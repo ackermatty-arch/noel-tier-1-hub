@@ -25,13 +25,54 @@
   } catch (e) {}
 })();
 </script>
+<!-- 🔑 WEB UNLOCK (test): only runs on a link with ?gate in it. The iPhone app and the normal link never see it. -->
+<script>
+(function () {
+  try {
+    if (!(/[?&]gate\b/.test(location.search) || /\.github\.io$/.test(location.hostname))) return;   // web link on github.io always asks for a code; the iPhone app never does
+    var PID = "Pl79c7dt-IaDAZBp7TQ7WA==", MAXUSES = 2;   // Gumroad product id (empty = test codes only)
+    var KEY = "noel_web_unlock", OK = ["e9348050e693f78c9edf777b2f35a9799a0cfb56f5b877fd08a3343ef20c0d4f", "f441205f0d0d55e9c2a670bcdd1305dc5a0878bc8f6100eba85556a8c31b3af8"];   // test codes only
+    var have = ""; try { have = window.localStorage.getItem(KEY) || ""; } catch (e) {}
+    if (OK.indexOf(have) > -1 || /^gr:./.test(have)) return;
+    var css = document.createElement("style");
+    css.textContent = "#noelGate{position:fixed;inset:0;z-index:2147483000;background:#111;color:#f3ead2;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Georgia,serif}#noelGate .g{max-width:360px;width:100%;text-align:center;border:1px solid #c9a24b;padding:32px 22px}#noelGate h1{font-size:22px;letter-spacing:.12em;color:#c9a24b;margin:0 0 6px;font-weight:600}#noelGate p{font-size:15px;line-height:1.5;margin:10px 0}#noelGate input{width:100%;box-sizing:border-box;padding:14px;font-size:17px;text-align:center;letter-spacing:.08em;background:#1b1b1b;color:#fff;border:1px solid #c9a24b;border-radius:0}#noelGate button{width:100%;margin-top:14px;padding:14px;font-size:15px;letter-spacing:.14em;background:#c9a24b;color:#111;border:0;font-weight:700}#noelGate small{display:block;margin-top:14px;color:#a89c7c;font-size:12px;line-height:1.5}#noelGate .e{color:#ff9d8a;min-height:20px;font-size:14px}";
+    document.addEventListener("DOMContentLoaded", function () {
+      document.head.appendChild(css);
+      var d = document.createElement("div"); d.id = "noelGate";
+      d.innerHTML = '<div class="g"><h1>' + (document.title || "Welcome").toUpperCase() + '</h1><p>Enter the code from your receipt to open your app.</p><input id="noelGateIn" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" aria-label="Your code"><div class="e" id="noelGateErr"></div><button id="noelGateGo" type="button">OPEN MY APP</button><small>You only enter this once on this phone. After that the app works offline. Your plans and lists never leave your phone.</small></div>';
+      document.body.appendChild(d);
+      async function sha(s) { var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }
+      async function go() {
+        var v = document.getElementById("noelGateIn").value.trim().toUpperCase(), err = document.getElementById("noelGateErr");
+        if (!v) { err.textContent = "Please type your code."; return; }
+        var h = await sha(v);
+        if (OK.indexOf(h) > -1) { try { window.localStorage.setItem(KEY, h); } catch (e) {} d.remove(); return; }
+        if (!PID) { err.textContent = "That code didn't work. Check it and try again."; return; }
+        var btn = document.getElementById("noelGateGo"); btn.disabled = true; err.textContent = "Checking your code…";
+        try {
+          var raw = document.getElementById("noelGateIn").value.trim();
+          var r = await fetch("https://api.gumroad.com/v2/licenses/verify", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "product_id=" + encodeURIComponent(PID) + "&license_key=" + encodeURIComponent(raw) + "&increment_uses_count=true" });
+          var j = await r.json();
+          if (j && j.success && j.purchase && !j.purchase.refunded && !j.purchase.chargebacked && !j.purchase.disputed) {
+            if (+j.uses > MAXUSES) { err.textContent = "This code has already been used on " + MAXUSES + " phones. Please contact the seller."; }
+            else { try { window.localStorage.setItem(KEY, "gr:" + raw); } catch (e) {} d.remove(); return; }
+          } else err.textContent = "That code didn't work. Check it and try again.";
+        } catch (e) { err.textContent = "Can't check your code right now. Connect to the internet and try again."; }
+        btn.disabled = false;
+      }
+      document.getElementById("noelGateGo").addEventListener("click", go);
+      document.getElementById("noelGateIn").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    });
+  } catch (e) {}
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <!-- ============================================================
      ✏️ BRANDING: App name (browser tab + home-screen label)
      ============================================================ -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: capacitor:; script-src 'self' 'unsafe-inline' capacitor:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src data:; connect-src 'self' data: blob: capacitor:">
+<script>document.write('<meta http-equiv="Content-Security-Policy" content="'+"default-src 'self' data: blob: capacitor:; script-src 'self' 'unsafe-inline' capacitor:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src data:; connect-src 'self' data: blob: capacitor:"+((/[?&]gate\b/.test(location.search)||/\.github\.io$/.test(location.hostname))?' https://api.gumroad.com':'')+''+'">');</script>
 <title>Noëma Tier 1 Hub</title>
 <meta name="description" content="Your all-in-one Christmas companion: games, planner checklist and kitchen duty timers.">
 <meta name="apple-mobile-web-app-title" content="Noëma Tier 1 Hub">
@@ -2860,7 +2901,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       </div>
       <p class="backup-last" style="margin-top:14px">Want a clean slate? This erases every plan, list, alarm and setting saved on this phone, on this side of the app only.</p>
       <button type="button" class="btn btn-ghost btn-block" id="startFresh">Start fresh (erase everything)</button>
-      <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      <input type="file" id="backupFile" hidden>
     </div>
 
     
@@ -2887,6 +2928,8 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 12 (Dec 14)</p>
+      <p><button type="button" class="btn" id="testPic" style="font-size:.8em">Make a test picture</button></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -3307,6 +3350,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
         <div class="ab-print">
           <a class="btn btn-red btn-block pdf-link" href="pdf/Letter-to-Santa.pdf" download>⬇ Printable Letter to Santa (PDF)</a>
           <button type="button" class="btn btn-ghost btn-block" data-saddr>Santa's addresses &amp; mailing tips</button>
+          <button type="button" class="btn btn-ghost btn-block" data-semail>💌 Email Santa</button>
         </div>
       </div>
       <div class="card ab-card" id="cardCost"></div>
@@ -3948,7 +3992,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
   <b id="micIntroT">Meet your voice helper</b>
   <p>Tap the microphone, then just say what you need, like <i class="fam-only">"Start the turkey timer"</i><i class="co-only">"Start the catering timer"</i> or "Add a gift book for Dad". It shows examples you can tap, and it keeps listening if it misses a word.</p>
   <p class="co-only"><b style="display:inline;font-size:inherit;letter-spacing:.04em">If plans change:</b> use <i>Start a new plan</i> on the More tab, or say <i>"Boss canceled plans"</i> into the mic. Your old plan is saved first, and nothing on your computer is touched.</p>
-  <div class="mi-btns"><button type="button" id="micIntroTry">Try it</button><button type="button" id="micIntroOk">Got it</button></div>
+  <div class="mi-btns"><button type="button" id="micIntroTry">Continue</button></div>
 </div>
 <div class="voice-panel" id="voicePanel" role="dialog" aria-modal="true" aria-labelledby="voiceStatus" hidden>
   <div class="voice-card">
@@ -4320,7 +4364,7 @@ const INVITE = (() => {
   }
   function buildCard(d, opts = {}) {
     const k = CARDS[d.d] ? d.d : "noel";
-    return flipCard(`card-${k}`, CARDS[k].front(), `card-${k} c-back`, cardInside(d), "A card for you. Tap to open.", opts);
+    return flipCard(`card-${k}`, CARDS[k].front(), `card-${k} c-back`, cardInside(d), "A card for you. Tap to open.", opts, d);
   }
 
   // ---------- build one tappable card ----------
@@ -4329,7 +4373,7 @@ const INVITE = (() => {
   }
   function flipCard(frontCls, frontHtml, backCls, backHtml, label, opts = {}, d = null) {
     const wrap = document.createElement("div");
-    wrap.className = "inv";
+    wrap.className = "inv"; wrap._d = d;
     wrap.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="${label}">
         <div class="flip-inner"><div class="face ${frontCls} front">${frontHtml}</div><div class="face ${backCls} back">${backHtml}</div></div>
       </div><div class="hint">Tap to open</div>`;
@@ -4354,7 +4398,8 @@ const INVITE = (() => {
     return wrap;
   }
 
-  return { build, buildCard, CARDS, CARD_MUSIC, INVITE_MUSIC_BY_DESIGN, cardEmoji, cardInfo, encode, decode, fmtDate, fmtTime, smsHref, mailHref, isIOS, emojiFor };
+  const art = { noel: artNoel, tree: artTree, garland: artGarland, mountain: artMountain, nordic: artNordic, sky, glasses, pine: pineScene, lights, stars: goldStars, thanks: artThanksYou };
+  return { art, build, buildCard, CARDS, CARD_MUSIC, INVITE_MUSIC_BY_DESIGN, cardEmoji, cardInfo, encode, decode, fmtDate, fmtTime, smsHref, mailHref, isIOS, emojiFor };
 })();
 </script>
 
@@ -4592,6 +4637,228 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   window.NoelVault = Vault;
 })();
 </script>
+<script id="noel-testpic">
+document.addEventListener("click", async e => {
+  if (!e.target.closest || !e.target.closest("#testPic")) return;
+  const c = document.createElement("canvas"); c.width = 720; c.height = 1008; const x = c.getContext("2d");
+  x.fillStyle = "#1e3a2b"; x.fillRect(0, 0, 720, 1008);
+  x.strokeStyle = "#fff"; x.lineWidth = 24; x.strokeRect(12, 12, 696, 984);
+  x.fillStyle = "#e33"; x.fillRect(24, 24, 120, 120); x.fillStyle = "#39f"; x.fillRect(576, 864, 120, 120);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 90px sans-serif"; x.fillText("TEST 11", 360, 460);
+  x.font = "40px sans-serif"; x.fillText("720 x 1008 picture", 360, 540); x.fillText("devicePixelRatio " + window.devicePixelRatio, 360, 600);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
+  try { await NoelMedia.share(blob, "Test-Picture.jpg", "test"); } catch (err) {}
+});
+</script>
+<script id="noel-canvas">
+/* ============================================================
+   🎨 NOËMA CANVAS: draws the card or invitation for videos and pictures
+   directly onto a canvas (the same way Naïs does), so nothing is
+   "photographed" and iPhones can't shrink it. Pictures of the art are
+   plain SVG images; all words are drawn as text.
+   ============================================================ */
+(function () {
+  "use strict";
+  const W = 720, H = 1008, CX = 360;
+  const A = () => (typeof INVITE !== "undefined" && INVITE.art) || {};
+  const HEAD = "'Josefin Sans', Georgia, serif", SCRIPT = "'Great Vibes', cursive", FUN = "'Mountains of Christmas', cursive";
+  const SERIF = "'Josefin Sans', Georgia, serif";
+
+  function svgImg(inner, vb, w, h, par) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="' + Math.round(w) + '" height="' + Math.round(h) + '"' + (par ? ' preserveAspectRatio="' + par + '"' : "") + ">" + inner + "</svg>";
+    return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+  }
+  function wrap(ctx, text, maxW) {
+    const out = [];
+    String(text || "").split("\n").forEach(par => {
+      let line = ""; par.split(/\s+/).filter(Boolean).forEach(w => { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  }
+  function fit(ctx, text, family, weight, style, max, min, maxW, maxH, lh) {
+    for (let s = max; s >= min; s -= 2) { ctx.font = style + " " + weight + " " + s + "px " + family; const lines = wrap(ctx, text, maxW); if (lines.length * s * lh <= maxH) return { size: s, lines }; }
+    ctx.font = style + " " + weight + " " + min + "px " + family; return { size: min, lines: wrap(ctx, text, maxW) };
+  }
+  function spaced(ctx, text, cx, y, gap) {
+    const chars = [...text], widths = chars.map(c => ctx.measureText(c).width);
+    let x = cx - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+    ctx.textAlign = "left"; chars.forEach((c, i) => { ctx.fillText(c, x, y); x += widths[i] + gap; }); ctx.textAlign = "center";
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function rand(seed) { let s = 0; for (const c of seed) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  // stack things down the middle of the card: {h, draw(y)}
+  function stack(items, gap, top, bottom) {
+    const total = items.reduce((a, it) => a + it.h, 0) + gap * (items.length - 1);
+    let y = top + Math.max(0, (bottom - top - total) / 2);
+    items.forEach(it => { it.draw(y); y += it.h + gap; });
+  }
+  const T = (ctx, text, o) => {        // a text item. Returns {h, draw}
+    const lines = o.fit ? o.fit.lines : [text], size = o.fit ? o.fit.size : o.size, lh = o.lh || 1.2;
+    return { h: lines.length * size * lh, draw(y) {
+      ctx.save(); ctx.fillStyle = o.color; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.font = o.font || ((o.style || "normal") + " " + (o.weight || 400) + " " + size + "px " + o.family);
+      if (o.shadow) { ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 3; }
+      lines.forEach((l, k) => { const by = y + (k + .8) * size * lh; if (o.ls) spaced(ctx, l, CX, by, o.ls); else ctx.fillText(l, CX, by); });
+      ctx.restore(); } };
+  };
+  const IMG = (ctx, img, w, h) => ({ h, draw(y) { if (img) ctx.drawImage(img, CX - w / 2, y, w, h); } });
+  const LINE = (ctx, w, h, color) => ({ h, draw(y) { ctx.fillStyle = color; rr(ctx, CX - w / 2, y, w, h, h / 2); ctx.fill(); } });
+
+  // ---------- designs ----------
+  const NIGHT = ctx => { const g = ctx.createRadialGradient(W * .5, H * .2, 0, W * .5, H * .2, H * .95); g.addColorStop(0, "#1c2c55"); g.addColorStop(.55, "#0d1730"); g.addColorStop(1, "#070d1c"); return g; };
+  const CARDS = {
+    noel:     { bg: () => "#13203c", ink: "#E6E6E6", acc: "#c9a24a", frame: "rgba(201,162,74,.75)", snow: "#ffffff" },
+    tree:     { bg: () => "#1e3a2b", ink: "#e8d9a8", acc: "#d9b45a", snow: "#ffffff" },
+    garland:  { bg: ctx => { const g = ctx.createRadialGradient(W * .5, H * .42, 0, W * .5, H * .42, H * .7); g.addColorStop(0, "#FFFFFF"); g.addColorStop(.7, "#E6E6E6"); g.addColorStop(1, "#E6E6E6"); return g; }, ink: "#6f5518", acc: "#b0882e", sparkle: "#c99a3c" },
+    mountain: { bg: () => "#0a1230", ink: "#FFFFFF", acc: "#e8c777", snow: "#ffffff" },
+    nordic:   { bg: () => "#FFFFFF", ink: "#2b2b2b", acc: "#2b2b2b", sparkle: "#c99a3c" },
+    thanks:   { bg: () => "#eef3e9", ink: "#3f6b4a", acc: "#b08a2e", sparkle: "#b08a2e" },
+    nyc:      { bg: NIGHT, ink: "#E6E6E6", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" }
+  };
+  const INV = {
+    gold: { bg: () => "#FFFFFF", ink: "#2c3a30", big: "#1f4a33", acc: "#c49a3c", sparkle: "#c49a3c" },
+    pine: { bg: () => "#FFFFFF", ink: "#2f2a24", big: "#1b5631", acc: "#151515", snow: "#bcd3e6" },
+    fun:  { bg: () => "#151515", ink: "#FFFFFF", big: "#FFFFFF", acc: "#ffe9a8", snow: "#ffffff" },
+    ny:   { bg: NIGHT, ink: "#E6E6E6", big: "#FFFFFF", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" }
+  };
+  const art = {};     // finished pictures of each design's artwork, made once
+  async function artFor(key, w, h) {
+    const k = key + w + "x" + h; if (art[k]) return art[k];
+    const a = A(), d = {
+      noel: () => svgImg(a.noel(), "0 0 200 200", w, h),
+      tree: () => svgImg(a.tree(), "0 0 200 220", w, h),
+      garland: () => svgImg(a.garland(), "0 0 300 175", w, h),
+      mountain: () => svgImg(a.mountain(), "0 0 200 280", w, h, "xMidYMid slice"),
+      nordic: () => svgImg(a.nordic(), "0 -70 200 270", w, h),
+      sky: () => svgImg(a.sky(), "0 0 100 140", w, h, "none"),
+      thanks: () => svgImg(a.thanks(), "0 0 200 200", w, h),
+      glasses: () => svgImg(a.glasses(), "0 0 200 170", w, h),
+      pine: () => svgImg(a.pine(), "0 0 220 150", w, h),
+      lights: () => svgImg(a.lights(), "0 0 300 50", w, h, "none"),
+      stars: () => svgImg(a.stars(), "0 0 70 70", w, h)
+    }[key];
+    return (art[k] = await d());
+  }
+
+  function background(ctx, D, design) {
+    ctx.fillStyle = D.bg(ctx); ctx.fillRect(0, 0, W, H);
+    if (D.frame) { ctx.strokeStyle = D.frame; ctx.lineWidth = 2; rr(ctx, 28, 28, W - 56, H - 56, 20); ctx.stroke(); }
+  }
+
+  // ---------- card faces ----------
+  async function cardFront(d) {
+    const k = CARDS[d.d] ? d.d : "noel", D = CARDS[k], c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+    background(ctx, D, k);
+    if (k === "noel") {
+      const im = await artFor("noel", 446, 446);
+      stack([IMG(ctx, im, 446, 446), T(ctx, "NOËMA", { size: 52, family: HEAD, color: "#E6E6E6", ls: 18, weight: 400 }), T(ctx, "Peace on earth, goodwill to all", { size: 26, family: HEAD, style: "italic", color: "rgba(230,230,230,.9)" })], 26, 40, H - 40);
+    } else if (k === "tree") {
+      const im = await artFor("tree", 374, 411);
+      stack([IMG(ctx, im, 374, 411), T(ctx, "Merry Christmas", { size: 96, family: SCRIPT, color: "#d9b45a", lh: 1.05 }), T(ctx, "AND A HAPPY NEW YEAR", { size: 22, family: HEAD, color: "#e8d9a8", ls: 6 })], 14, 40, H - 40);
+    } else if (k === "garland") {
+      const im = await artFor("garland", 676, 394);
+      stack([IMG(ctx, im, 676, 394), T(ctx, "HAPPY HOLIDAYS", { size: 44, family: HEAD, color: "#b0882e", ls: 14 }), LINE(ctx, 92, 4, "#c99a3c")], 22, 40, H - 40);
+    } else if (k === "mountain") {
+      const im = await artFor("mountain", W, H); if (im) ctx.drawImage(im, 0, 0, W, H);
+      const t = T(ctx, "Peace & Joy", { size: 104, family: SCRIPT, color: "#FFFFFF", shadow: 1, lh: 1.05 }); t.draw(100);
+    } else if (k === "nordic") {
+      const im = await artFor("nordic", 504, 680);
+      IMG(ctx, im, 504, 680).draw(64);
+      T(ctx, "MERRY CHRISTMAS", { size: 40, family: HEAD, color: "#2b2b2b", ls: 16 }).draw(790);
+      LINE(ctx, 92, 4, "#151515").draw(870);
+    } else if (k === "thanks") {
+      const im = await artFor("thanks", 446, 446);
+      stack([IMG(ctx, im, 446, 446), T(ctx, "Thank You", { size: 96, family: SCRIPT, color: "#b08a2e", lh: 1.05 }), T(ctx, "WITH GRATITUDE", { size: 22, family: HEAD, color: "#3f6b4a", ls: 6 })], 14, 40, H - 40);
+    } else {
+      const sky = await artFor("sky", W, H); if (sky) ctx.drawImage(sky, 0, 0, W, H);
+      const gl = await artFor("glasses", 475, 404);
+      stack([IMG(ctx, gl, 475, 404), T(ctx, "Happy New Year", { size: 84, family: SCRIPT, color: "#e8c777", lh: 1.05 }), T(ctx, "CHEERS TO NEW BEGINNINGS", { size: 22, family: HEAD, color: "#E6E6E6", ls: 6 })], 16, 40, H - 40);
+    }
+    return c;
+  }
+  function cardInside(d) {
+    const k = CARDS[d.d] ? d.d : "noel", D = CARDS[k], c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+    background(ctx, D, k);
+    if (k === "mountain") { ctx.fillStyle = "#0a1230"; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = "rgba(232,199,119,.6)"; ctx.lineWidth = 2; rr(ctx, 28, 28, W - 56, H - 56, 20); ctx.stroke(); }
+    const items = [];
+    ctx.textBaseline = "alphabetic";
+    // a little gold sparkle on top
+    items.push({ h: 40, draw(y) { ctx.fillStyle = D.acc; ctx.beginPath(); const x = CX, yy = y + 20, r = 20; ctx.moveTo(x, yy - r); ctx.quadraticCurveTo(x, yy, x + r, yy); ctx.quadraticCurveTo(x, yy, x, yy + r); ctx.quadraticCurveTo(x, yy, x - r, yy); ctx.quadraticCurveTo(x, yy, x, yy - r); ctx.fill(); } });
+    if (d.to) items.push(T(ctx, "Dear " + d.to + ",", { fit: fit(ctx, "Dear " + d.to + ",", SCRIPT, 400, "normal", 72, 44, 560, 190, 1.15), family: SCRIPT, color: D.acc, lh: 1.15 }));
+    const hasFr = !!d.fr, maxH = 520 - (d.to ? 110 : 0) - (hasFr ? 100 : 0);
+    items.push(T(ctx, d.msg || "", { fit: fit(ctx, d.msg || "", SERIF, 400, "italic", 40, 24, 540, maxH, 1.5), family: SERIF, style: "italic", color: D.ink, lh: 1.5 }));
+    if (d.fr) items.push(T(ctx, d.fr, { fit: fit(ctx, d.fr, SCRIPT, 400, "normal", 64, 38, 560, 170, 1.15), family: SCRIPT, color: D.acc, lh: 1.15 }));
+    stack(items, 30, 60, H - 60);
+    return c;
+  }
+
+  // ---------- invitation faces ----------
+  const article = ev => /^[aeiou]/i.test(ev || "") ? "an" : "a";
+  async function invFront(d) {
+    const k = INV[d.d] ? d.d : "gold", D = INV[k], c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+    background(ctx, D, k);
+    const ev = d.ev || "Holiday Party", a = article(ev), r = rand("front" + k);
+    const sparks = (col, n) => { ctx.fillStyle = col; for (let i = 0; i < n; i++) { ctx.globalAlpha = .25 + r() * .5; const x = 50 + r() * (W - 100), y = 50 + r() * (H - 100), s = 4 + r() * 8; ctx.beginPath(); ctx.arc(x, y, s / 2, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; };
+    if (k === "gold") {
+      ctx.strokeStyle = "#c49a3c"; ctx.lineWidth = 3; rr(ctx, 28, 28, W - 56, H - 56, 24); ctx.stroke(); ctx.lineWidth = 1.6; rr(ctx, 42, 42, W - 84, H - 84, 24); ctx.stroke();
+      const st = await artFor("stars", 140, 140);
+      if (st) { ctx.drawImage(st, 68, 68, 140, 140); ctx.save(); ctx.translate(W - 68, H - 68); ctx.rotate(Math.PI); ctx.drawImage(st, 0, 0, 140, 140); ctx.restore(); }
+      stack([T(ctx, "You're Invited", { size: 104, family: SCRIPT, color: "#b0882e", lh: 1.05 }), T(ctx, "TO " + a.toUpperCase() + " ", { size: 26, family: HEAD, color: "#1f4a33", ls: 8 }),
+        T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 56, 32, 580, 220, 1.2), family: HEAD, color: "#1f4a33", lh: 1.2 })], 16, 60, H - 60);
+    } else if (k === "pine") {
+      sparks("#bcd3e6", 26);
+      const im = await artFor("pine", 518, 353);
+      stack([IMG(ctx, im, 518, 353), T(ctx, "You're invited to " + a, { size: 36, family: HEAD, style: "italic", color: "#7a4e2d" }),
+        T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 62, 34, 600, 260, 1.15), family: HEAD, color: "#1b5631", lh: 1.15 })], 16, 50, H - 50);
+    } else if (k === "fun") {
+      const s = 24; for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(i * s, 0, s, s * .5); ctx.fillRect(i * s, H - s * .5, s, s * .5); }
+      ctx.lineWidth = 0; for (let i = 0; i < 90; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(0, i * s, s * .5, s); ctx.fillRect(W - s * .5, i * s, s * .5, s); }
+      sparks("#ffffff", 22);
+      const li = await artFor("lights", 672, 112); if (li) ctx.drawImage(li, 24, 32, 672, 112);
+      stack([T(ctx, "Let's", { size: 116, family: FUN, color: "#fff", shadow: 1, lh: .95 }), T(ctx, "Party!", { size: 116, family: FUN, color: "#fff", shadow: 1, lh: .95 }),
+        T(ctx, "YOU'RE INVITED TO " + a.toUpperCase() + " ", { size: 25, family: HEAD, weight: 700, color: "#ffe9a8", ls: 4 }),
+        T(ctx, ev, { fit: fit(ctx, ev, HEAD, 700, "normal", 46, 28, 580, 200, 1.2), weight: 700, family: HEAD, color: "#ffffff", lh: 1.2 })], 28, 160, H - 60);
+    } else {
+      const sky = await artFor("sky", W, H); if (sky) ctx.drawImage(sky, 0, 0, W, H);
+      const gl = await artFor("glasses", 518, 440);
+      stack([IMG(ctx, gl, 518, 440), T(ctx, /new year/i.test(ev) ? "Cheers to the New Year" : "Cheers!", { size: 76, family: SCRIPT, color: "#e8c777", lh: 1.05 }),
+        T(ctx, "YOU'RE INVITED TO " + a.toUpperCase() + " ", { size: 24, family: HEAD, color: "#E6E6E6", ls: 8 }),
+        T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 56, 32, 600, 200, 1.15), family: HEAD, color: "#FFFFFF", lh: 1.15 })], 14, 50, H - 50);
+    }
+    return c;
+  }
+  function invInside(d, fmtDate, fmtTime) {
+    const k = INV[d.d] ? d.d : "gold", D = INV[k], c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+    background(ctx, D, k);
+    if (k === "gold") { ctx.strokeStyle = "#c49a3c"; ctx.lineWidth = 3; rr(ctx, 28, 28, W - 56, H - 56, 24); ctx.stroke(); ctx.lineWidth = 1.6; rr(ctx, 42, 42, W - 84, H - 84, 24); ctx.stroke(); }
+    if (k === "fun") { const s = 24; for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(i * s, 0, s, s * .5); ctx.fillRect(i * s, H - s * .5, s, s * .5); } for (let i = 0; i < 90; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(0, i * s, s * .5, s); ctx.fillRect(W - s * .5, i * s, s * .5, s); } }
+    const items = [];
+    if (d.h) { items.push(T(ctx, "HOSTED BY", { size: 23, family: HEAD, color: k === "fun" ? D.acc : D.ink, ls: 6 })); items.push(T(ctx, d.h, { fit: fit(ctx, d.h, HEAD, 600, "normal", 44, 28, 580, 170, 1.2), weight: 600, family: HEAD, color: D.big, lh: 1.2 })); }
+    else items.push(T(ctx, d.ev || "", { fit: fit(ctx, d.ev || "", HEAD, 600, "normal", 44, 28, 580, 170, 1.2), weight: 600, family: HEAD, color: D.big, lh: 1.2 }));
+    items.push(LINE(ctx, 120, 4, k === "pine" ? "#151515" : D.acc));
+    items.push(T(ctx, fmtDate(d.dt), { fit: fit(ctx, fmtDate(d.dt), HEAD, 700, "normal", 34, 24, 600, 120, 1.25), weight: 700, family: HEAD, color: D.ink, lh: 1.25 }));
+    const tm = fmtTime(d.tm); if (tm) items.push(T(ctx, tm, { size: 32, family: HEAD, color: D.ink }));
+    if (d.p) items.push(T(ctx, d.p, { fit: fit(ctx, d.p, HEAD, 400, "normal", 32, 22, 580, 150, 1.3), family: HEAD, color: D.ink, lh: 1.3 }));
+    if (d.n) items.push(T(ctx, d.n, { fit: fit(ctx, d.n, HEAD, 400, "italic", 30, 20, 580, 170, 1.35), family: HEAD, style: "italic", color: D.ink, lh: 1.35 }));
+    if (d.r) items.push(T(ctx, "RSVP: " + d.r, { fit: fit(ctx, "RSVP: " + d.r, HEAD, 400, "normal", 26, 18, 580, 80, 1.2), family: HEAD, color: D.ink, lh: 1.2 }));
+    stack(items, 22, 70, H - 70);
+    return c;
+  }
+
+  async function fontsReady() {
+    try { await Promise.all(["400 40px 'Great Vibes'", "400 40px 'Josefin Sans'", "italic 400 30px 'Josefin Sans'", "700 30px 'Josefin Sans'", "400 40px 'Mountains of Christmas'"].map(f => document.fonts.load(f))); } catch (e) {}
+  }
+  // → { front, inside } canvases, 720 × 1008
+  async function faces(d) {
+    await fontsReady();
+    const isCard = d.t === "c";
+    if (isCard) return { front: await cardFront(d), inside: cardInside(d) };
+    return { front: await invFront(d), inside: invInside(d, INVITE.fmtDate, INVITE.fmtTime) };
+  }
+  window.NoelCanvas = { faces };
+})();
+</script>
 <script id="noel-media">
 /* ============================================================
    🎬 NOËMA MEDIA: turn a flip card or invite into a video or picture
@@ -4607,54 +4874,11 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 
-  // ---- the card's own styles + built-in fonts, so the snapshot looks identical ----
-  let cssCache = null;
-  function cardCss() {
-    if (cssCache) return cssCache;
-    let all = "";
-    document.querySelectorAll("style").forEach(s => { all += s.textContent + "\n"; });
-    const a = all.indexOf("✉️ INVITE CARDS"), b = all.indexOf("/* ---------- ✉️ Invites tab");
-    const cards = a > -1 && b > a ? all.slice(all.lastIndexOf("/*", a), b) : "";
-    const fonts = (document.getElementById("embeddedFonts") || {}).textContent || "";
-    cssCache = fonts + "\n" + cards +
-      "\n*{animation:none!important;transition:none!important}" +
-      ".inv{width:" + W + "px!important;margin:0!important}" +
-      ".inv .flip-inner{transform:none!important;width:" + W + "px;height:" + H + "px}" +
-      ".inv .face{transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}" +
-      ".inv .rsvp,.inv .rsvp-name,.inv .hint{display:none!important}";
-    return cssCache;
-  }
-
-  function loadImg(src) {
-    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Could not draw the card")); i.src = src; });
-  }
-
-  // one face (front or inside) → an image at 2× sharpness
-  async function snapshot(face) {
-    const clone = face.cloneNode(true);
-    const html = '<div xmlns="http://www.w3.org/1999/xhtml" class="inv"><style>' + cardCss() + '</style>' +
-      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-      '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>';
-    const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    await loadImg(src);           // first load warms up the fonts
-    await sleep(120);
-    return loadImg(src);
-  }
-
-  // build the card off screen with the app's own renderer, then photograph both sides
+  // the card or invitation, drawn straight onto a canvas (front and inside)
   async function cardImages(buildEl) {
-    const host = document.createElement("div");
-    host.style.cssText = "position:fixed;left:-10000px;top:0;width:" + W + "px;pointer-events:none";
-    host.appendChild(buildEl());
-    document.body.appendChild(host);
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      await frame(); await frame();
-      const front = await snapshot(host.querySelector(".face.front"));
-      const inside = await snapshot(host.querySelector(".face.back"));
-      return { front, inside };
-    } finally { host.remove(); }
+    const el = buildEl();
+    if (!el || !el._d || !window.NoelCanvas) throw new Error("Could not draw the card");
+    return window.NoelCanvas.faces(el._d);
   }
 
   // ---- drawing helpers ----
@@ -4723,14 +4947,12 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
         } catch (e) { src = null; }              // no music is better than no video
       }
       const DUR = 10, FLIP_AT = 3, FLIP = 1.2;
-      const cx = 360;   // big card that opens up to fill the phone screen
+      const cw = 540, ch = 756, cx = 360, cy = 660;
       const draw = t => {
         background(ctx, t, kicker);
         const fade = Math.min(1, t / .6);
         ctx.globalAlpha = fade;
         const p = Math.min(1, Math.max(0, (t - FLIP_AT) / FLIP)), e = ease(p);
-        const g = ease(Math.min(1, Math.max(0, (t - FLIP_AT - FLIP - .3) / 1.8)));
-        const cw = 640 + 80 * g, ch = cw * 1.4, cy = 680 - 40 * g;
         if (p < .5) drawCard(ctx, front, cx, cy, cw, ch, Math.cos(e * Math.PI));
         else drawCard(ctx, inside, cx, cy, cw, ch, -Math.cos(e * Math.PI));
         ctx.globalAlpha = Math.max(0, Math.min(1, (t - (DUR - .6)) / .6));   // soft fade to pine at the end
@@ -4778,6 +5000,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       const N = window.NoelNative, fs = N && N.plugin("Filesystem"), sh = N && N.plugin("Share");
       if (fs && sh) {
         const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
+        const stamp = Date.now().toString(36); name = name.replace(/(\.[a-z0-9]+)$/i, "-" + stamp + "$1");
         const { uri } = await fs.writeFile({ path: name, data, directory: "CACHE" });
         await sh.share({ title: name, text, files: [uri] });
         return "shared";
@@ -9185,7 +9408,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
       const people = gifts.people || [];
       if (people.length) phases.push({ id: "gg", icon: "🎁", title: "Your Gift List", tasks: people.map(p => ({ id: "gg-" + p.id, text: "Buy and wrap gifts for " + p.name + (+p.cap > 0 ? " (up to " + money(+p.cap) + ")" : "") + ". Plan › Gifts." })) });
       const gt = [];
-      (host.guests || []).forEach(g => gt.push({ id: "gp-" + g.id, text: "Confirm " + g.name + "'s arrival" + (g.people > 1 ? " (" + g.people + " people)" : "") + (g.travel === "fly" ? " and flight details" : "") + (g.room ? ". Room: " + g.room : "") + "." }));
+      (host.guests || []).forEach(g => gt.push({ id: "gp-" + g.id, text: "Confirm " + g.name + "'s arrival" + (g.people > 1 ? " (" + g.people + " people)" : "") + (g.travel === "fly" ? " and flight details" : "") + (g.room ? ". Room: " + (((host.rooms || []).find(r => r.id === g.room) || {}).name || "") : "") + "." }));
       (host.trips || []).forEach(tr => gt.push({ id: "gt-" + tr.id, text: "Travel: " + tr.a + (tr.b ? " › " + tr.b : "") + ". Book or confirm it in Plan." }));
       if (gt.length) phases.push({ id: "gp", icon: "✈️", title: "Your Guests & Travel", tasks: gt });
       const ab = (load("addrbook", []) || []).filter(x => x.g !== "Santa");
@@ -9766,7 +9989,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
       if (rec !== me || e.error === "aborted") return;
       const msg = {
         "not-allowed": (/iPhone|iPad/.test(navigator.userAgent) ? "Microphone is blocked. In Safari tap the aA icon (left of the address), choose Website Settings, set Microphone to Allow, then reload. Also check Settings > Apps > Safari > Microphone." : "Microphone access is off. Allow it in your browser settings to use voice."),
-        "service-not-allowed": "Voice isn't available here. Try opening the app in Safari or Chrome.",
+        "service-not-allowed": /iPhone|iPad/.test(navigator.userAgent) ? "Voice is switched off on this phone. Open Settings, then Siri, then Talk to Siri, and turn on Press Side Button for Siri. Then close this app and open it again." : "Voice isn't available here. Try opening the app in Safari or Chrome.",
         "no-speech": "I didn't hear anything. Tap the mic and try again.",
         "network": "Voice needs an internet connection.",
         "audio-capture": "I couldn't find a microphone."
@@ -10210,7 +10433,6 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
       if (!load("welcomed", false)) return;
       box.hidden = false; clearInterval(poll);
     }, 2500);
-    $("#micIntroOk").addEventListener("click", done);
     $("#micIntroTry").addEventListener("click", () => { done(); getAudio(); openVoice(); });
     micBtn.addEventListener("click", () => { if (!box.hidden) done(); });
   })();
@@ -10560,9 +10782,21 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     const us = `<div class="sa-box"><b>🇺🇸 From the U.S.</b><p>Santa Claus<br>123 Elf Road<br>North Pole, 88888</p><small>Add a regular first-class stamp.</small></div>`;
     $("#santaAddrBody").innerHTML = (currency === "USD" ? us + ca : ca + us) +
       `<ul class="sa-tips"><li>✉️ Write your full name and return address on the envelope so Santa can write back.</li><li>👧👦 Writing for a few kids? Put all the letters in one envelope.</li><li>📅 Mail by <b>early December</b> for a reply before Christmas.</li></ul>`;
-    $("#santaAddr").classList.add("show");
+    $("#santaAddrTitle").textContent = "Santa's mailing address"; $("#santaAddrMore").hidden = false; $("#santaAddr").classList.add("show");
   }
   document.addEventListener("click", e => { if (e.target.closest("#santaLetter [data-saddr]")) showSantaAddr(); });
+  // 💌 Email Santa: opens the sites outside the app. Nothing is sent from the app.
+  const SANTA_MAIL = [["emailSanta.com", "https://www.emailsanta.com", "A quick form: name, age and wish list. Santa replies right away."], ["SantaUpdate.com", "https://www.santaupdate.com", "Send a message through the North Pole Post Office."]];
+  function showSantaEmail() {
+    $("#santaAddrTitle").textContent = "Email Santa";
+    $("#santaAddrBody").innerHTML = `<p class="tip" style="margin:6px 0 10px">These open in your browser. Nothing is sent from this app, and nothing is saved here. Check with a grown-up before you type in a name.</p>` +
+      SANTA_MAIL.map(([n, u, d]) => `<div class="sa-box"><b>${n}</b><p>${d}</p><button type="button" class="btn btn-red btn-block" data-smail="${u}">Open ${n} ›</button></div>`).join("");
+    $("#santaAddrMore").hidden = true; $("#santaAddr").classList.add("show");
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("#santaLetter [data-semail]")) { showSantaEmail(); return; }
+    const m = e.target.closest("[data-smail]"); if (m) { const u = m.dataset.smail, br = NoelNative.plugin("Browser"); if (br) br.open({ url: u }).catch(() => window.open(u, "_blank")); else window.open(u, "_blank", "noopener"); }
+  });
   $("#santaAddr").addEventListener("click", e => {
     if (e.target.id === "santaAddr" || e.target.closest("#santaAddrClose")) { $("#santaAddr").classList.remove("show"); return; }
     if (e.target.closest("#santaAddrMore")) { const q = currency === "USD" ? "USPS letters to Santa mailing deadline" : "Canada Post letters to Santa deadline"; const u = "https://www.google.com/search?q=" + encodeURIComponent(q), br = NoelNative.plugin("Browser"); if (br) br.open({ url: u }).catch(() => window.open(u, "_blank")); else window.open(u, "_blank", "noopener"); }
@@ -10622,6 +10856,10 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     const year = season;
     memories = memories.filter(m => m.year !== year).concat(snapshot(year)).sort((a, b) => b.year - a.year);
     budgetArchive(year);   // 💰 remember this season's total for next year's comparison
+    // 🧹 everything that counts as "spent" on the Budget tab starts over too (the limits you set stay)
+    try { foodBudget.items = []; save("foodBudget", foodBudget); } catch (e) {}
+    try { if (typeof org !== "undefined") { org.packages = []; if (hubMode === "company") org.giving = []; saveOrg(); } } catch (e) {}
+    try { if (typeof host !== "undefined") { (host.trips || []).forEach(x => { x.cost = 0; }); saveHost(); } } catch (e) {}
     save("memories", memories);
     // Gifts: keep everyone on the list and the budget, clear this year's gifts
     gifts.people.forEach(p => { p.gifts = []; });
@@ -10822,7 +11060,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     $("#checkinList").innerHTML = checkinSummary();
     $("#checkinOverlay").classList.add("show");
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    try { if (!(alarmSound === "song" && playSong(20))) { playChime(); setTimeout(playChime, 2500); } } catch (e) {}
+    // 🔕 no sound: this pop-up appears when you open the app, so it stays quiet
   }
   function closeCheckin() { stopSong(); $("#checkinOverlay").classList.remove("show"); }
   function markCheckinDone() { const d = dueCheckin(); checkin.done = d ? d.getTime() : Date.now(); checkin.snooze = 0; save("checkin", checkin); }
@@ -11497,8 +11735,9 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     }
     $$("#helpChips .chip.on, #ideaChips .chip.on").forEach(c => c.classList.remove("on")); $("#ideaText").value = ""; revStars = 0; $$("#revStars button").forEach(x => x.classList.remove("on"));
   });
-  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["spring", "🌸"], ["easter", "🐣"], ["valentine", "💌"], ["summer", "☀️"], ["thanksgiving", "🍂"], ["birthday", "🎂"], ["thanks", "🌼"]];
+  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["thanks", "🌼"]];   // Christmas and New Year only (other seasons live in Naïs)
   let ecard = load("ecard", { d: "noel", to: "", msg: "Wishing you a season full of warmth, laughter and love.", fr: "" });
+  if (!CARD_LIST.some(c => c[0] === ecard.d)) ecard.d = "noel";
   const defaultFrom = () => familyTitle(family) ? (hubMode === "company" ? "Warm wishes from everyone at " : "Love, ") + familyTitle(family) : "";
   function cardData() {
     const d = { t: "c", d: ecard.d, to: String(ecard.to || "").trim(), msg: String(ecard.msg || "").trim(), fr: String(ecard.fr || "").trim() || defaultFrom() };

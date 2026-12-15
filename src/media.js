@@ -12,54 +12,11 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 
-  // ---- the card's own styles + built-in fonts, so the snapshot looks identical ----
-  let cssCache = null;
-  function cardCss() {
-    if (cssCache) return cssCache;
-    let all = "";
-    document.querySelectorAll("style").forEach(s => { all += s.textContent + "\n"; });
-    const a = all.indexOf("✉️ INVITE CARDS"), b = all.indexOf("/* ---------- ✉️ Invites tab");
-    const cards = a > -1 && b > a ? all.slice(all.lastIndexOf("/*", a), b) : "";
-    const fonts = (document.getElementById("embeddedFonts") || {}).textContent || "";
-    cssCache = fonts + "\n" + cards +
-      "\n*{animation:none!important;transition:none!important}" +
-      ".inv{width:" + W + "px!important;margin:0!important}" +
-      ".inv .flip-inner{transform:none!important;width:" + W + "px;height:" + H + "px}" +
-      ".inv .face{transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}" +
-      ".inv .rsvp,.inv .rsvp-name,.inv .hint{display:none!important}";
-    return cssCache;
-  }
-
-  function loadImg(src) {
-    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Could not draw the card")); i.src = src; });
-  }
-
-  // one face (front or inside) → an image at 2× sharpness
-  async function snapshot(face) {
-    const clone = face.cloneNode(true);
-    const html = '<div xmlns="http://www.w3.org/1999/xhtml" class="inv"><style>' + cardCss() + '</style>' +
-      '<div class="flip"><div class="flip-inner">' + new XMLSerializer().serializeToString(clone) + '</div></div></div>';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W * 2 + '" height="' + H * 2 + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-      '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html + '</foreignObject></svg>';
-    const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    await loadImg(src);           // first load warms up the fonts
-    await sleep(120);
-    return loadImg(src);
-  }
-
-  // build the card off screen with the app's own renderer, then photograph both sides
+  // the card or invitation, drawn straight onto a canvas (front and inside)
   async function cardImages(buildEl) {
-    const host = document.createElement("div");
-    host.style.cssText = "position:fixed;left:-10000px;top:0;width:" + W + "px;pointer-events:none";
-    host.appendChild(buildEl());
-    document.body.appendChild(host);
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      await frame(); await frame();
-      const front = await snapshot(host.querySelector(".face.front"));
-      const inside = await snapshot(host.querySelector(".face.back"));
-      return { front, inside };
-    } finally { host.remove(); }
+    const el = buildEl();
+    if (!el || !el._d || !window.NoelCanvas) throw new Error("Could not draw the card");
+    return window.NoelCanvas.faces(el._d);
   }
 
   // ---- drawing helpers ----
@@ -181,6 +138,7 @@
       const N = window.NoelNative, fs = N && N.plugin("Filesystem"), sh = N && N.plugin("Share");
       if (fs && sh) {
         const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
+        const stamp = Date.now().toString(36); name = name.replace(/(\.[a-z0-9]+)$/i, "-" + stamp + "$1");
         const { uri } = await fs.writeFile({ path: name, data, directory: "CACHE" });
         await sh.share({ title: name, text, files: [uri] });
         return "shared";

@@ -47,6 +47,10 @@ open("index.html", "w").write(s)
 # 🏢 the Office Edition is the same app with one switch flipped
 off = s.replace('window.NOEL_EDITION = "family";', 'window.NOEL_EDITION = "office";', 1)
 assert off != s
+# Noëma also has the Thank You card
+_cl = 'const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"]];'
+assert _cl in off
+off = off.replace(_cl, _cl.replace('["nyc", "🥂"]]', '["nyc", "🥂"], ["thanks", "🌼"]]'), 1)
 # ✦ the Office Edition has its own name: Noëma (the Family Edition stays Noël)
 import re as _re, base64 as _b64
 _pearl = _b64.b64encode(open("office-assets/icon-office-192.png", "rb").read()).decode()
