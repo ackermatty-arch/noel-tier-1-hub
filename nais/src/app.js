@@ -1391,13 +1391,14 @@
       ov.innerHTML = `<div class="vo-in"><div class="vo-t">Making your video…</div><div class="vo-bar"><div id="voBar"></div></div><div class="vo-s">About 10 seconds${c.music === false ? "" : ", with music"}. Please keep Naïs open.</div></div>`;
       const t0 = performance.now(), tick = setInterval(() => { const b = $("#voBar"); if (b) b.style.width = Math.min(100, (performance.now() - t0) / 100) + "%"; }, 120);
       let blob;
+      const sp0 = cardPlayer.spec, m0 = sp0 && sp0.music; if (sp0) sp0.music = c.music !== false;   // use the Music on/off button, not the preview setting
       try { blob = await cardPlayer.record(10); }
       catch (err) {
         clearInterval(tick);
         ov.innerHTML = `<div class="vo-in"><div class="vo-t">This phone can't make a video here</div><div class="vo-s">You can still send the card as a picture.</div><div class="vo-btns"><button class="btn gold" data-act="vidpic">Share as picture</button><button class="btn ghost light" data-act="vidclose">Close</button></div></div>`;
         window.__vidClose = close; return;
       }
-      clearInterval(tick);
+      clearInterval(tick); if (sp0) sp0.music = m0;
       const ext = /mp4/.test(blob.type) ? "mp4" : "webm", name = (c.type === "invite" ? "Nais-invitation." : "Nais-card.") + ext;
       url = URL.createObjectURL(blob);
       const canShare = !!(window.EverNative && EverNative.isNative()) || (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] }));

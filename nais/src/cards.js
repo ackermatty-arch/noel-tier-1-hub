@@ -279,14 +279,22 @@ window.NaisCards = (function () {
     }
     motif(ctx, d, this.spec.motion, t);
   };
+  // one shared sound engine: made and woken inside the first tap, then reused for every video
+  let _ac = null;
+  function sharedAC() { if (!_ac) { const AC = window.AudioContext || window.webkitAudioContext; try { _ac = AC ? new AC() : null; } catch (e) { _ac = null; } } return _ac; }
+  function wakeAC() {
+    const ac = sharedAC(); if (!ac) return;
+    try { if (ac.state !== "running") ac.resume(); const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } catch (e) {}
+  }
+  ["touchstart", "touchend", "click"].forEach(ev => document.addEventListener(ev, wakeAC, { capture: true, passive: true }));
   // record the flip-open animation from the preview canvas (MP4 where the phone allows it, else WebM)
   Player.prototype.record = async function (secs) {
     const self = this, wantMusic = !!(this.spec && this.spec.music), aac = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=h264,aac"],
       types = wantMusic ? aac.concat(["video/webm;codecs=vp9,opus", "video/webm;codecs=vp9", "video/webm", "video/mp4"]) : ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"],   // sound needs AAC inside an MP4, or phones say "codec not supported"
       mt = window.MediaRecorder && types.find(x => MediaRecorder.isTypeSupported(x));
     if (!mt || !this.cv.captureStream) throw new Error("no video");
-    const AC = window.AudioContext || window.webkitAudioContext, ac = AC ? new AC() : null;      // call straight from a tap so the phone allows sound
-    if (ac && ac.state === "suspended") ac.resume();
+    const ac = sharedAC();      // one sound engine, woken by the first tap anywhere, so the phone always allows sound
+    if (ac && ac.state !== "running") { try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 800))]); } catch (e) {} }
     this.stopAudio(); const stream = this.cv.captureStream(30), prev = { mode: this.mode, face: this.face }; let src = null, gain = null;
     const uri = this.spec && this.spec.music && window.NAIS_SONGS && window.NAIS_SONGS[this.spec.song];
     if (ac && uri) {
@@ -300,7 +308,7 @@ window.NaisCards = (function () {
       const chunks = [], rec = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: 4e6 });
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onerror = e => rej(e.error || new Error("record"));
-      rec.onstop = () => { try { if (src) src.stop(); if (ac) ac.close(); } catch (e) {} if (prev.mode === "still") self.show(prev.face); res(new Blob(chunks, { type: mt.split(";")[0] })); };
+      rec.onstop = () => { try { if (src) { src.stop(); src.disconnect(); } } catch (e) {} if (prev.mode === "still") self.show(prev.face); res(new Blob(chunks, { type: mt.split(";")[0] })); };
       this.play(true); rec.start(250);
       if (src) { gain.gain.setValueAtTime(1, ac.currentTime + secs - 1.2); gain.gain.linearRampToValueAtTime(0, ac.currentTime + secs); src.start(); }
       setTimeout(() => rec.stop(), secs * 1000);
