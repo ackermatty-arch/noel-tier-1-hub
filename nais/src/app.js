@@ -1508,7 +1508,24 @@
     ysave() { pvKey = "year"; pvMode = "year"; shareFile(menuHtmlFile(null, null), "Nais-year-plan.html", "text/html"); },
     pclose() { $("#pview").classList.remove("open"); },
     popt(el) { pv[el.dataset.v] = !pv[el.dataset.v]; drawPview(); },
-    pprint() { document.body.classList.add("printing"); const done = () => document.body.classList.remove("printing"); window.addEventListener("afterprint", done, { once: true }); setTimeout(done, 60000); try { window.print(); } catch (err) { done(); toast("Printing isn't available here. Use Save a copy."); } },
+    pprint() {
+      const pdf = window.EverNative && EverNative.isNative() && EverNative.plugin("NoelPdf");
+      if (pdf) {      // iPhone app: make a real PDF on the phone, then open the print screen (Save as PDF is in its share button)
+        (async () => {
+          try {
+            let html = "";
+            if (/^s:/.test(pvMode)) html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>.mdoc{font:12pt/1.45 Georgia,serif;color:#111;padding:0 18px}${MDOC_CSS}</style></head><body><div class="mdoc">${shopNowDoc()}</div></body></html>`;
+            else if (/^(a|c|g):/.test(pvMode) || pvMode === "year") html = menuHtmlFile(null, null);
+            else { const i = findInst(pvKey); html = i ? menuHtmlFile(i, getEv(pvKey)) : ""; }
+            if (!html) throw new Error("nothing to print");
+            toast("🖨️ Making your PDF…");
+            const r = await pdf.make({ docs: [{ html, margin: 0.5 }], fileName: "Nais-plan.pdf" });
+            await pdf.print({ uri: r.uri, name: "Naïs" });
+          } catch (err) { if (!/cancel/i.test(String(err && err.message))) toast("Couldn't make the PDF. Use Save a copy."); }
+        })();
+        return;
+      }
+      document.body.classList.add("printing"); const done = () => document.body.classList.remove("printing"); window.addEventListener("afterprint", done, { once: true }); setTimeout(done, 60000); try { window.print(); } catch (err) { done(); toast("Printing isn't available here. Use Save a copy."); } },
     psave() { if (/^a:/.test(pvMode)) { shareFile(menuHtmlFile(null, null), "Nais-" + pvMode.slice(2) + "-year.html", "text/html"); return; } if (/^c:/.test(pvMode)) { shareFile(menuHtmlFile(null, null), "Nais-cards.html", "text/html"); return; } if (/^g:/.test(pvMode)) { shareFile(menuHtmlFile(null, null), "Nais-" + pvMode.slice(2).replace(":", "-") + ".html", "text/html"); return; } if (pvMode === "year") { shareFile(menuHtmlFile(null, null), "Nais-year-plan.html", "text/html"); return; } const i = findInst(pvKey); if (i) shareFile(menuHtmlFile(i, getEv(pvKey)), pvMode === "all" ? "Nais-plan.html" : pvMode === "party" ? "Nais-party-supplies.html" : /^act:/.test(pvMode) ? "Nais-" + pvMode.slice(4) + ".html" : "Nais-menu.html", "text/html"); },
     dshare() { const i = findInst(curKey); shareFile(menuText(i, getEv(curKey)), "Nais-thanksgiving-menu.txt", "text/plain"); },
     mpick(el) { const m = emenu(getEv(curKey)), v = el.dataset.v, n = m.picks.indexOf(v); if (n > -1) m.picks.splice(n, 1); else m.picks.push(v); const i = findInst(curKey); if (i) rebuildMenu(i, getEv(curKey), false); else { save(); refreshEvent(); } },
