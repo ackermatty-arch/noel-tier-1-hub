@@ -2928,8 +2928,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noëma Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 13 (Dec 14)</p>
-      <p><button type="button" class="btn" id="testPic" style="font-size:.8em">Make a test picture</button></p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 14 (Dec 14)</p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
     </details>
@@ -4636,19 +4635,6 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
   window.addEventListener("pagehide", () => Vault.flush());
   window.NoelVault = Vault;
 })();
-</script>
-<script id="noel-testpic">
-document.addEventListener("click", async e => {
-  if (!e.target.closest || !e.target.closest("#testPic")) return;
-  const c = document.createElement("canvas"); c.width = 720; c.height = 1008; const x = c.getContext("2d");
-  x.fillStyle = "#1e3a2b"; x.fillRect(0, 0, 720, 1008);
-  x.strokeStyle = "#fff"; x.lineWidth = 24; x.strokeRect(12, 12, 696, 984);
-  x.fillStyle = "#e33"; x.fillRect(24, 24, 120, 120); x.fillStyle = "#39f"; x.fillRect(576, 864, 120, 120);
-  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 90px sans-serif"; x.fillText("TEST 11", 360, 460);
-  x.font = "40px sans-serif"; x.fillText("720 x 1008 picture", 360, 540); x.fillText("devicePixelRatio " + window.devicePixelRatio, 360, 600);
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
-  try { await NoelMedia.share(blob, "Test-Picture.jpg", "test"); } catch (err) {}
-});
 </script>
 <script id="noel-canvas">
 /* ============================================================
