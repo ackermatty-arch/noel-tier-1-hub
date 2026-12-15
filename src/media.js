@@ -105,15 +105,19 @@
       const t0 = performance.now();
       if (src) { gain.gain.setValueAtTime(1, ac.currentTime + DUR - 1.2); gain.gain.linearRampToValueAtTime(0, ac.currentTime + DUR); src.start(); }
       await new Promise(res => {
+        let finished = false;
         const step = () => {
+          if (finished) return;
           const t = (performance.now() - t0) / 1000;
           draw(Math.min(t, DUR)); if (onProgress) onProgress(Math.min(1, t / DUR));
-          if (t >= DUR) res(); else requestAnimationFrame(step);
+          if (t >= DUR) { finished = true; clearInterval(tick); res(); } else requestAnimationFrame(step);
         };
+        // keep drawing even if the phone pauses animation frames (a timer drives it too)
+        const tick = setInterval(step, 120);
         requestAnimationFrame(step);
-        // keep drawing even if a frame is missed (e.g. screen dims)
       });
-      rec.stop(); await done;
+      try { rec.stop(); } catch (e) {}
+      await Promise.race([done, sleep(5000)]);   // never wait forever for the recorder to finish
       try { src && src.stop(); } catch (e) {}
       stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
       const mime = type.split(";")[0];

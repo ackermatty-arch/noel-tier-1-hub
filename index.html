@@ -2927,7 +2927,7 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
       <p><b>Voice does not hear you?</b><br>In Settings, then Noël Tier 1 Hub, turn on Microphone and Speech Recognition. Tap the microphone button and speak after it opens.</p>
       <p><b>Printing or sharing a file?</b><br>Tap Print and choose Save as PDF, or use the Share arrow to send it by email, AirDrop or Files.</p>
       <p><b>Still stuck?</b> Email us and tell us what you see on screen.</p>
-      <p style="opacity:.55;font-size:.8em">Card pictures: version 12 (Dec 14)</p>
+      <p style="opacity:.55;font-size:.8em">Card pictures: version 13 (Dec 14)</p>
       <p><button type="button" class="btn" id="testPic" style="font-size:.8em">Make a test picture</button></p>
       <div class="send-btns"><button type="button" class="btn btn-green" id="helpMail">Email for help</button></div>
     </div>
@@ -4966,15 +4966,19 @@ document.addEventListener("click", async e => {
       const t0 = performance.now();
       if (src) { gain.gain.setValueAtTime(1, ac.currentTime + DUR - 1.2); gain.gain.linearRampToValueAtTime(0, ac.currentTime + DUR); src.start(); }
       await new Promise(res => {
+        let finished = false;
         const step = () => {
+          if (finished) return;
           const t = (performance.now() - t0) / 1000;
           draw(Math.min(t, DUR)); if (onProgress) onProgress(Math.min(1, t / DUR));
-          if (t >= DUR) res(); else requestAnimationFrame(step);
+          if (t >= DUR) { finished = true; clearInterval(tick); res(); } else requestAnimationFrame(step);
         };
+        // keep drawing even if the phone pauses animation frames (a timer drives it too)
+        const tick = setInterval(step, 120);
         requestAnimationFrame(step);
-        // keep drawing even if a frame is missed (e.g. screen dims)
       });
-      rec.stop(); await done;
+      try { rec.stop(); } catch (e) {}
+      await Promise.race([done, sleep(5000)]);   // never wait forever for the recorder to finish
       try { src && src.stop(); } catch (e) {}
       stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
       const mime = type.split(";")[0];
@@ -11938,7 +11942,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     saveOut();
   }
   async function outSend(x) {
-    if (x.addr) { try { await navigator.clipboard.writeText(x.addr); toast(`📋 ${x.addr} copied. Paste it into the To line.`); } catch (e) {} }
+    if (x.addr) { try { await Promise.race([navigator.clipboard.writeText(x.addr), new Promise((_, no) => setTimeout(no, 1500))]); toast(`📋 ${x.addr} copied. Paste it into the To line.`); } catch (e) {} }
     const d = x.d, base = INVITE.cardInfo(d).file, text = `${INVITE.cardInfo(d).emoji} ${INVITE.cardInfo(d).title} for you${d.to ? ", " + d.to : ""}!`;
     let kind = x.kind; if (kind === "video" && !NoelMedia.canVideo()) kind = "picture";
     try {
