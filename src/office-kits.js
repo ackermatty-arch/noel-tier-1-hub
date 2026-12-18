@@ -374,3 +374,20 @@
   });
   OY_KITS.thanksgivingca = OY_KITS.thanksgiving;
   OY_KITS.laborus = Object.assign({}, OY_KITS.labourca, { posts: P("Happy Labor Day! Thank you to every worker who keeps our community running. Enjoy the long weekend!", "A small send-off before the last long weekend of summer.", "Thank you for your hard work this summer. Enjoy the long weekend!") });
+  // 🛒 what to look for in a store near you (ideas with nothing to buy get no cart)
+  const KIT_SHOP = {
+    potluck: "disposable plates and cutlery", catered: "catering", games: "party games", booth: "photo booth props", music: "bluetooth speaker rental",
+    spotlight: "photo printing", hightea: "tea party supplies", filmclub: "bookstore", wtrivia: "party prizes",
+    goalwall: "flip chart and markers", predict: "glass jar and party supplies", wordyear: "sticky notes", kindjar: "glass jar", notes: "blank thank you cards", paycoffee: "coffee shop",
+    thankwall: "cork board", treatcart: "bakery", swag: "corporate gifts", flowers: "florist", lunchout: "restaurant", cardsign: "greeting cards", bosscard: "greeting cards", bosstreat: "bakery",
+    cleanup: "work gloves and garbage bags", plant: "garden centre", swapshop: "electronics recycling", greenlunch: "reusable containers",
+    egghunt: "plastic easter eggs", bonnet: "craft store", springbrunch: "bakery", steps: "pedometer", stretch: "yoga studio", healthysnack: "fruit platter",
+    vote: "pizza", pizzatrivia: "party prizes", lawngames: "lawn games", grill: "propane refill", sunscreen: "sunscreen and pop-up tent",
+    sundaebar: "ice cream and toppings", truck: "ice cream truck rental", costumes: "costume store", pumpkins: "pumpkins", treats: "halloween candy", spookydecor: "halloween decorations",
+    gratwall: "craft paper leaves", foodshare: "food bank", piecontest: "pie", dropbox: "cardboard donation box", delivery: "food bank",
+    impact: "print shop", volphoto: "phone tripod", volawards: "award plaques", voltreat: "bakery", volnotes: "thank you cards",
+    auction: "silent auction bid sheets", sponsors: "sign printing", gala: "event venue",
+    wearorange: "orange shirt every child matters", indbuy: "indigenous owned business", jtbuy: "black owned restaurant",
+    redwhite: "canada day decorations", catrivia: "party prizes", cake: "bakery", fdtreat: "bakery", vdpatio: "patio restaurant", vdplants: "garden centre", ldtreat: "ice cream",
+    poppies: "poppies", mdflags: "small american flags", rwb: "fourth of july decorations", ustrivia: "party prizes", uspie: "apple pie", pdtreat: "bakery", quiet: "calming tea"
+  };

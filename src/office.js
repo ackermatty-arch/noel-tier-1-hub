@@ -308,6 +308,7 @@
     const K = oyKit(); if (!K) return [];
     const e = off.ev; return K.posts({ name: e.name || oyType(off.oyType).name, date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
   }
+  const plainIdea = l => String(l).replace(/^[^A-Za-z0-9]+/, "").replace(/\s*\(.*?\)\s*$/, "").trim();
   function kitMeterHtml() {
     const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
     return goal ? `<div class="oy-meter" style="margin-top:8px"><i style="width:${pct}%"></i></div><p class="host-rem"><b>${money(raised)}</b> of ${money(goal)} (${pct}%)${F.match ? ` · includes the match${F.sponsor ? " from " + esc(F.sponsor) : ""}` : ""}</p>` : "";
@@ -497,7 +498,9 @@
         ${(off.team || []).map(m => `<div class="off-cost" data-tm="${m.id}"><div><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div><span></span><button type="button" class="icon-btn" data-tmdel aria-label="Remove">✕</button></div>`).join("")}
         <form class="org-ev-form" id="offTeamForm" autocomplete="off"><div class="org-addr-row"><input class="input" name="name" placeholder="Name" maxlength="40"><select class="input" name="role">${["Venue", "Food", "Invites", "Decor", "Entertainment", "Photos", "Cleanup", "Budget"].map(r => `<option>${r}</option>`).join("")}</select><button class="btn btn-gold" type="submit">Add</button></div></form></div>
       ${offAlcCardHtml()}
-      <div class="card pt-card"><h3>✨ What's planned</h3><div class="apps-filters">${offActList().map(([k, l]) => `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
+      <div class="card pt-card"><h3>✨ What's planned</h3>${oyKit() && !oyKit().keep ? `<p class="host-rem">Tap what you'd like to do. Tap 📷 to see pictures of an idea, or 🛒 to find it in a store near you.</p>
+        <div class="kit-look"><button type="button" class="btn btn-ghost btn-sm" data-kitpic="${esc((off.ev.name || oyType(off.oyType).name) + " office event ideas")}">📷 See photo ideas ›</button><button type="button" class="btn btn-ghost btn-sm" data-kitetsy="${esc(oyType(off.oyType).name)}">Find it on Etsy ›</button></div>` : ""}
+        <div class="apps-filters">${offActList().map(([k, l]) => { const ch = `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`; if (!oyKit() || oyKit().keep) return ch; const q = plainIdea(l); return `<span class="kit-idea">${ch}<button type="button" class="kit-ic" data-kitpic="${esc(q + " " + oyType(off.oyType).name + " ideas")}" aria-label="Pictures of ${esc(q)}">📷</button>${KIT_SHOP[k] ? `<button type="button" class="kit-ic" data-kitshop="${esc(KIT_SHOP[k])}" aria-label="Find ${esc(q)} nearby">🛒</button>` : ""}</span>`; }).join("")}</div>
         ${off.acts.gifts ? `<div class="off-grid" style="margin-top:8px">${fld("giftLimit", "Gift exchange limit", "number", "$")}</div>` : ""}</div>
       ${oyKitHtml()}
       <div class="card pt-card"><h3>💵 Costs & vendors</h3>
@@ -1000,6 +1003,9 @@
       if (ka && ka[3]) { const L = offChk(); if (off.acts[k]) { ka[3].forEach(([d, s2]) => { if (!L.some(x => x.t === s2)) L.push({ id: uid(), d, t: s2, done: 0, src: k }); }); L.sort((a, b) => b.d - a.d); toast("✅ Added to your checklist"); } else { for (let i = L.length - 1; i >= 0; i--) if (L[i].src === k && !L[i].done) L.splice(i, 1); } }
       saveOff(); renderOffice(); return;
     }
+    const kp = t.closest("[data-kitpic]"); if (kp) { offOpen("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(kp.dataset.kitpic)); return; }
+    const ks = t.closest("[data-kitshop]"); if (ks) { offOpen("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ks.dataset.kitshop + " near me")); return; }
+    const ke = t.closest("[data-kitetsy]"); if (ke) { offOpen("https://www.etsy.com/search?q=" + encodeURIComponent(ke.dataset.kitetsy + " decorations")); return; }
     const kc = t.closest("[data-kitcopy]"); if (kc) { const P = oyKitPosts()[+kc.dataset.kitcopy]; if (P) { try { await navigator.clipboard.writeText(P[1]); toast("📋 Copied"); } catch (er) { toast("Couldn't copy. Press and hold the text to copy it."); } } return; }
     const kf = t.closest("[data-kitfair]"); if (kf) { off.fair = off.fair || {}; off.fair[kf.dataset.kitfair] = off.fair[kf.dataset.kitfair] ? 0 : 1; saveOff(); renderOffice(); return; }
     const kd = t.closest("[data-spotdel]"); if (kd) { off.spot = (off.spot || []).filter(x => x.id !== kd.dataset.spotdel); saveOff(); renderOffice(); return; }
