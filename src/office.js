@@ -31,7 +31,7 @@
   const offTotal = () => off.costs.reduce((a, c) => a + (+c.cost || 0), 0);
   const offActList = () => {
     const K = (typeof OY_KITS !== "undefined") && OY_KITS[off.oyType];
-    if (!K) return OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
+    if (!K || K.keep) return OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
     const L = K.acts.map(a => [a[0], a[1]]).concat(OFF_ACTS.filter(([k]) => OY_BASE_ACTS.includes(k)));
     OFF_ACTS.concat(OFF_KID_ACTS).forEach(a => { if (off.acts[a[0]] && !L.some(x => x[0] === a[0])) L.push(a); });   // keep anything already chosen
     return L.concat(off.ev.who === "family" ? OFF_KID_ACTS.filter(a => !L.some(x => x[0] === a[0])) : []);
@@ -141,10 +141,11 @@
       ],
       fund: 1,
       spot: { title: "Celebrating You", line: "In honour of International Women's Day, for", ph: "Why she inspires us" },
-      fair: ["Speakers and planners come from different teams and backgrounds", "The time works for people with caregiving duties", "The room is accessible, with an online option", "Credit is shared: name the women behind the work", "Quiet voices get a turn: invite them by name"],
+      fairTitle: "⚖️ Fairness check", fair: ["Speakers and planners come from different teams and backgrounds", "The time works for people with caregiving duties", "The room is accessible, with an online option", "Credit is shared: name the women behind the work", "Quiet voices get a turn: invite them by name"],
       card: "💌 In Cards, pick the 💜 Women's Day card. For the invitation, pick 💜 Violet Bloom."
     }
   };
+  /* @kits */
   const oyKit = () => OY_KITS[off.oyType] || null;
   const oyType = id => OY_TYPES.find(t => t.id === id) || OY_TYPES[OY_TYPES.length - 1];
   const oyCopy = o => JSON.parse(JSON.stringify(o));
@@ -305,7 +306,7 @@
   }
   function oyKitPosts() {
     const K = oyKit(); if (!K) return [];
-    const e = off.ev; return K.posts({ date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
+    const e = off.ev; return K.posts({ name: e.name || oyType(off.oyType).name, date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
   }
   function kitMeterHtml() {
     const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
@@ -318,7 +319,7 @@
     return `<div class="card pt-card kit"><h3>🧰 Event kit</h3><p class="host-rem">Ready words, extras and checks made for this event.</p>
       <h4 class="kit-h">✍️ Ready-to-post words</h4>
       ${oyKitPosts().map(([l, txt], i) => `<details class="kit-post"><summary>${l}</summary><p class="kit-txt">${esc(txt).replace(/\n/g, "<br>")}</p><button type="button" class="btn btn-ghost btn-sm" data-kitcopy="${i}">📋 Copy</button></details>`).join("")}
-      ${K.fund ? `<h4 class="kit-h">💜 Fundraiser tracker</h4><div class="off-grid">
+      ${K.fund ? `<h4 class="kit-h">💰 Fundraiser tracker</h4><div class="off-grid">
         <label class="off-f"><span class="meal-lab">Goal</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="goal" value="${esc(F.goal ?? "")}" placeholder="$"></label>
         <label class="off-f"><span class="meal-lab">Raised so far</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="raised" value="${esc(F.raised ?? "")}" placeholder="$"></label>
         <label class="off-f wide"><span class="meal-lab">Matching sponsor (optional)</span><input class="input" maxlength="60" data-kitfund="sponsor" value="${esc(F.sponsor || "")}" placeholder="e.g. Main Street Bakery"></label></div>
@@ -328,7 +329,7 @@
         ${spot.map(p => `<div class="off-cost"><div><b>${esc(p.name)}</b>${p.why ? `<small>${esc(p.why)}</small>` : ""}</div><span></span><button type="button" class="icon-btn" data-spotdel="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></div>`).join("")}
         <form class="org-ev-form" id="kitSpotForm" autocomplete="off"><div class="org-addr-row"><input class="input" name="name" placeholder="Name" maxlength="40"><input class="input" name="why" placeholder="${esc(K.spot.ph)}" maxlength="90"></div><button class="btn btn-ghost btn-block" type="submit">＋ Add</button></form>
         ${spot.length ? `<button type="button" class="btn btn-red btn-block" data-print="oycert" style="margin-top:8px">🖨️ Print the certificates</button>` : ""}` : ""}
-      ${K.fair ? `<h4 class="kit-h">⚖️ Fairness check</h4><div class="kit-fair">${K.fair.map((f, i) => `<button type="button" class="chip${fair[i] ? " on" : ""}" data-kitfair="${i}">${fair[i] ? "✓ " : ""}${esc(f)}</button>`).join("")}</div>` : ""}
+      ${K.fair ? `<h4 class="kit-h">${K.fairTitle || "✅ Quick check"}</h4><div class="kit-fair">${K.fair.map((f, i) => `<button type="button" class="chip${fair[i] ? " on" : ""}" data-kitfair="${i}">${fair[i] ? "✓ " : ""}${esc(f)}</button>`).join("")}</div>` : ""}
       ${K.card ? `<h4 class="kit-h">💌 Cards & invitations</h4><p class="host-rem">${K.card}</p>` : ""}</div>`;
   }
   $("#view-office").addEventListener("input", e => {

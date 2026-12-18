@@ -40,7 +40,7 @@ a, b = s.index("  /* @track-start */"), s.index("  /* @track-end */\n") + len(" 
 s = s[:a] + "  /* @track-start */\n" + code + s[b:]
 open("index.html", "w").write(s)
 print("index.html updated")
-code = open("src/office.js").read()
+code = open("src/office.js").read().replace("  /* @kits */\n", open("src/office-kits.js").read(), 1)
 a, b = s.index("  /* @office-start */"), s.index("  /* @office-end */\n") + len("  /* @office-end */\n")
 s = s[:a] + "  /* @office-start */\n" + code + s[b:]
 open("index.html", "w").write(s)
