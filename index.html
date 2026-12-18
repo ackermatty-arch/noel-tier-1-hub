@@ -688,6 +688,8 @@ input.bs-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%!import
 .inv .flip:focus-visible { outline: 3px solid #d4a537; outline-offset: 6px; border-radius: 20px; }
 .inv .flip-inner { position: relative; width: 100%; aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.3,.9,.3,1); }
 .inv .flip.open .flip-inner { transform: rotateY(180deg); }
+.inv .face.cv { padding: 0 !important; background: #fff; }
+.inv .face.cv .cv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .inv .face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   box-shadow: 0 18px 40px rgba(10,30,18,.32); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .inv .back { transform: rotateY(180deg); }
@@ -3931,6 +3933,14 @@ input[data-dl]{padding-right:44px !important;background-image:url("data:image/sv
     </div>
     <label class="classy-label" for="familyInput" id="familyLabel">FAMILY NAME</label>
     <input class="welcome-input" id="familyInput" maxlength="30" placeholder="e.g. Smith" aria-label="Family name">
+    <div id="countryWrap" hidden>
+      <label class="classy-label" style="margin-top:14px">WHERE YOU CELEBRATE</label>
+      <div class="mode-pick" id="countryPick" role="group" aria-label="Where you celebrate">
+        <button type="button" data-country="CA" aria-pressed="false">🇨🇦 Canada</button>
+        <button type="button" data-country="US" aria-pressed="false">🇺🇸 U.S.</button>
+        <button type="button" data-country="OT" aria-pressed="false">🌍 Other</button>
+      </div>
+    </div>
     <button class="classy-btn" type="submit">MAKE IT MINE</button>
     <button class="classy-link" type="button" id="welcomeSkip">SKIP FOR NOW</button>
     <p class="welcome-hint">You can change it any time by tapping the name at the top.</p>
@@ -4213,7 +4223,7 @@ const INVITE = (() => {
   //   { t: "c", d: design, to: recipient, msg: message, fr: sign-off }
   // ✏️ Music is fixed per design:
   const CARD_MUSIC = { noel: "holynight", tree: "wish", garland: "christmas", mountain: "holynight", nordic: "wish", nyc: "newyear" };
-  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear", garden: "spring", sunny: "summer", cake: "birthday", autumn: "thanksgiving", bloom: "thanks" };
+  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear", garden: "spring", sunny: "summer", cake: "birthday", autumn: "thanksgiving", bloom: "thanks", maple: "summer", stars: "summer", spooky: "thanksgiving" };
 
   const bz = (t, p0, p1, p2, p3) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]); };
   const fourStar = (cx, cy, L, s, fill) => `<path d="M${cx} ${cy - L} C${cx + 1} ${cy - s} ${cx + s} ${cy - 1} ${cx + L} ${cy} C${cx + s} ${cy + 1} ${cx + 1} ${cy + s} ${cx} ${cy + L} C${cx - 1} ${cy + s} ${cx - s} ${cy + 1} ${cx - L} ${cy} C${cx - s} ${cy - 1} ${cx - 1} ${cy - s} ${cx} ${cy - L}Z" fill="${fill}"/>`;
@@ -4344,12 +4354,14 @@ const INVITE = (() => {
     summer: { name: "Sunny Summer", front: occFront(artSummer, "0 0 200 200", "Happy Summer", "Sunshine and good company") },
     thanksgiving: { name: "Autumn Thanks", front: occFront(artThanks, "0 0 200 200", "Happy Thanksgiving", "Grateful for you") },
     birthday: { name: "Birthday Cake", front: occFront(artBirthday, "0 0 200 200", "Happy Birthday", "Make a wish") },
-    thanks: { name: "Thank You", front: occFront(artThanksYou, "0 0 200 200", "Thank You", "With gratitude") }
+    thanks: { name: "Thank You", front: occFront(artThanksYou, "0 0 200 200", "Thank You", "With gratitude") },
+    canada: { name: "Canada Day", front: () => "" }, usa: { name: "Fourth of July", front: () => "" },
+    poppy: { name: "Poppies", front: () => "" }, halloween: { name: "Halloween", front: () => "" }
   });
-  Object.assign(CARD_MUSIC, { spring: "spring", easter: "easter", valentine: "valentine", summer: "summer", thanksgiving: "thanksgiving", birthday: "birthday", thanks: "thanks" });
+  Object.assign(CARD_MUSIC, { canada: "summer", usa: "summer", poppy: "thanks", halloween: "thanksgiving", spring: "spring", easter: "easter", valentine: "valentine", summer: "summer", thanksgiving: "thanksgiving", birthday: "birthday", thanks: "thanks" });
   const CARD_INFO = { nyc: { kick: "HAPPY NEW YEAR", file: "New-Year-Card", title: "A New Year's card", emoji: "🥂" }, spring: { kick: "HAPPY SPRING", file: "Spring-Card", title: "A spring card", emoji: "🌸" }, easter: { kick: "HAPPY EASTER", file: "Easter-Card", title: "An Easter card", emoji: "🐣" },
     valentine: { kick: "HAPPY VALENTINE'S DAY", file: "Valentine-Card", title: "A Valentine's card", emoji: "💌" }, summer: { kick: "HAPPY SUMMER", file: "Summer-Card", title: "A summer card", emoji: "☀️" }, thanksgiving: { kick: "HAPPY THANKSGIVING", file: "Thanksgiving-Card", title: "A Thanksgiving card", emoji: "🍂" },
-    birthday: { kick: "HAPPY BIRTHDAY", file: "Birthday-Card", title: "A birthday card", emoji: "🎂" }, thanks: { kick: "THANK YOU", file: "Thank-You-Card", title: "A thank-you card", emoji: "🌼" } };
+    birthday: { kick: "HAPPY BIRTHDAY", file: "Birthday-Card", title: "A birthday card", emoji: "🎂" }, canada: { kick: "HAPPY CANADA DAY", file: "Canada-Day-Card", title: "A Canada Day card", emoji: "🍁" }, usa: { kick: "HAPPY FOURTH OF JULY", file: "Fourth-of-July-Card", title: "A Fourth of July card", emoji: "🇺🇸" }, poppy: { kick: "WE REMEMBER", file: "Remembrance-Card", title: "A remembrance card", emoji: "🌺" }, halloween: { kick: "HAPPY HALLOWEEN", file: "Halloween-Card", title: "A Halloween card", emoji: "🎃" }, thanks: { kick: "THANK YOU", file: "Thank-You-Card", title: "A thank-you card", emoji: "🌼" } };
   const cardInfo = d => CARD_INFO[d.d] || { kick: "A CARD FOR YOU", file: "Christmas-Card", title: "A Christmas card", emoji: "🎄" };
   const cardEmoji = d => cardInfo(d).emoji;
   function cardInside(d) {
@@ -4360,13 +4372,22 @@ const INVITE = (() => {
       ${d.fr ? `<div class="c-from">${esc(d.fr)}</div>` : ""}
     </div>`;
   }
+  // designs drawn only on the canvas: the preview shows the same pictures that get sent
+  const CANVAS_ONLY = ["canada", "usa", "poppy", "halloween", "garden", "sunny", "cake", "autumn", "bloom", "maple", "stars", "spooky"];
+  function canvasFlip(d, label, opts) {
+    const w = flipCard("cv", `<img class="cv-img" alt="">`, "cv", `<img class="cv-img" alt="">`, label, opts, d), im = w.querySelectorAll(".cv-img");
+    if (window.NoelCanvas) window.NoelCanvas.faces(d).then(f => { im[0].src = f.front.toDataURL("image/jpeg", .9); im[1].src = f.inside.toDataURL("image/jpeg", .9); }).catch(() => {});
+    return w;
+  }
   function buildCard(d, opts = {}) {
+    if (CANVAS_ONLY.includes(d.d)) return canvasFlip(Object.assign({ t: "c" }, d), "A card for you. Tap to open.", opts);
     const k = CARDS[d.d] ? d.d : "noel";
     return flipCard(`card-${k}`, CARDS[k].front(), `card-${k} c-back`, cardInside(d), "A card for you. Tap to open.", opts, d);
   }
 
   // ---------- build one tappable card ----------
   function build(d, opts = {}) {
+    if (CANVAS_ONLY.includes(d.d)) return canvasFlip(d, "Invitation. Tap to open.", opts);
     return flipCard(d.d, front(d), d.d, back(d), "Invitation. Tap to open.", opts, d);
   }
   function flipCard(frontCls, frontHtml, backCls, backHtml, label, opts = {}, d = null) {
@@ -4705,6 +4726,10 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     summer:   { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF3CF"); g.addColorStop(1, "#FFE2A0"); return g; }, ink: "#7A4A10", acc: "#D9701A" },
     thanksgiving: { bg: () => "#3B2616", ink: "#ECD9B0", acc: "#E8A24A", frame: "rgba(232,162,74,.55)" },
     birthday: { bg: () => "#FFF7EE", ink: "#6B4A52", acc: "#D6456F" },
+    canada:   { bg: () => "#FFFFFF", ink: "#7A1A20", acc: "#D6232F", frame: "rgba(214,35,47,.55)" },
+    usa:      { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22366B"); g.addColorStop(1, "#111D3F"); return g; }, ink: "#FFFFFF", acc: "#F2C6C9", frame: "rgba(255,255,255,.45)" },
+    poppy:    { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2A2A2A"); g.addColorStop(1, "#050505"); return g; }, ink: "#FFFFFF", acc: "#E0343F", frame: "rgba(224,52,63,.45)" },
+    halloween:{ bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2B1A3F"); g.addColorStop(1, "#120A1C"); return g; }, ink: "#F3E6FF", acc: "#F29A3A", frame: "rgba(242,154,58,.45)" },
     nyc:      { bg: NIGHT, ink: "#E6E6E6", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" }
   };
   const INV = {
@@ -4716,7 +4741,10 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     sunny:  { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF3CF"); g.addColorStop(1, "#FFE2A0"); return g; }, ink: "#7A4A10", big: "#6A3C08", acc: "#D9701A", art: "summer", frame: "rgba(217,112,26,.45)" },
     cake:   { bg: () => "#FFF7EE", ink: "#6B4A52", big: "#5A3842", acc: "#D6456F", art: "birthday", frame: "rgba(214,69,111,.4)" },
     autumn: { bg: () => "#3B2616", ink: "#ECD9B0", big: "#FFF1D6", acc: "#E8A24A", art: "autumn", frame: "rgba(232,162,74,.55)" },
-    bloom:  { bg: () => "#EEF3E9", ink: "#3F6B4A", big: "#2F5A3A", acc: "#B08A2E", art: "thanks", frame: "rgba(176,138,46,.5)" }
+    bloom:  { bg: () => "#EEF3E9", ink: "#3F6B4A", big: "#2F5A3A", acc: "#B08A2E", art: "thanks", frame: "rgba(176,138,46,.5)" },
+    maple:  { bg: () => "#FFFFFF", ink: "#7A1A20", big: "#5A1016", acc: "#D6232F", art: "canada", frame: "rgba(214,35,47,.55)" },
+    stars:  { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22366B"); g.addColorStop(1, "#111D3F"); return g; }, ink: "#FFFFFF", big: "#FFFFFF", acc: "#F2C6C9", art: "usa", frame: "rgba(255,255,255,.45)" },
+    spooky: { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2B1A3F"); g.addColorStop(1, "#120A1C"); return g; }, ink: "#F3E6FF", big: "#FFFFFF", acc: "#F29A3A", art: "halloween", frame: "rgba(242,154,58,.45)" }
   };
   const art = {};     // finished pictures of each design's artwork, made once
   async function artFor(key, w, h) {
@@ -4748,8 +4776,26 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     if (D.frame) { ctx.strokeStyle = D.frame; ctx.lineWidth = 2; rr(ctx, 28, 28, W - 56, H - 56, 20); ctx.stroke(); }
   }
 
+  // ---------- drawn pictures (maple leaves, flags, poppies, pumpkins), the same as Naïs ----------
+  function maplePath(ctx, x, y, s, col, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; const P = [[0, -1], [.2, -.5], [.5, -.62], [.42, -.2], [.9, -.3], [.65, .1], [.8, .35], [.3, .3], [.2, .55], [0, .45]]; ctx.beginPath(); P.forEach(([a, b], k) => ctx[k ? "lineTo" : "moveTo"](a * s, b * s)); P.slice().reverse().forEach(([a, b]) => ctx.lineTo(-a * s, b * s)); ctx.closePath(); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = s * .1; ctx.beginPath(); ctx.moveTo(0, s * .4); ctx.lineTo(0, s * .95); ctx.stroke(); ctx.restore(); }
+  function poppyShape(ctx, x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = "#D6232F"; for (let k = 0; k < 5; k++) { ctx.save(); ctx.rotate(k * 1.2566); ctx.beginPath(); ctx.ellipse(0, -s * .42, s * .36, s * .46, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = "#B01C26"; ctx.beginPath(); ctx.arc(0, 0, s * .3, 0, 7); ctx.fill(); ctx.fillStyle = "#151515"; ctx.beginPath(); ctx.arc(0, 0, s * .16, 0, 7); ctx.fill(); for (let k = 0; k < 8; k++) { ctx.fillRect(Math.cos(k * .785) * s * .24 - 1, Math.sin(k * .785) * s * .24 - 1, 2.4, 2.4); } ctx.restore(); }
+  function flagUS(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); const w = s * 1.5, h = s; for (let k = 0; k < 13; k++) { ctx.fillStyle = k % 2 ? "#FFFFFF" : "#C8242F"; ctx.fillRect(-w / 2, -h / 2 + k * h / 13, w, h / 13 + .5); } ctx.fillStyle = "#2E4F9A"; ctx.fillRect(-w / 2, -h / 2, w * .42, h * 7 / 13); ctx.fillStyle = "#FFFFFF"; for (let a = 0; a < 4; a++) for (let b = 0; b < 5; b++) star5(ctx, -w / 2 + w * .05 + b * w * .08, -h / 2 + h * .07 + a * h * .12, h * .03); ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = 2; ctx.strokeRect(-w / 2, -h / 2, w, h); ctx.restore(); }
+  function flagCA(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); const w = s * 2, h = s; ctx.fillStyle = "#D6232F"; ctx.fillRect(-w / 2, -h / 2, w / 4, h); ctx.fillRect(w / 4, -h / 2, w / 4, h); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-w / 4, -h / 2, w / 2, h); maplePath(ctx, 0, -h * .04, h * .36, "#D6232F", 0); ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = 2; ctx.strokeRect(-w / 2, -h / 2, w, h); ctx.restore(); }
+  function star5(ctx, x, y, r) { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = Math.PI / 5 * k - Math.PI / 2, rr = k % 2 ? r * .42 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+  function pumpkinShape(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = "#E8872A"; [[-.3, .38], [.3, .38], [0, .42]].forEach(([a, w]) => { ctx.beginPath(); ctx.ellipse(a * s, 0, w * s, .46 * s, 0, 0, 7); ctx.fill(); }); ctx.strokeStyle = "rgba(150,70,10,.45)"; ctx.lineWidth = s * .03; [-.15, .15].forEach(a => { ctx.beginPath(); ctx.ellipse(a * s, 0, .12 * s, .44 * s, 0, 0, 7); ctx.stroke(); }); ctx.fillStyle = "#5B8A3C"; ctx.fillRect(-s * .05, -s * .62, s * .1, s * .22); ctx.restore(); }
+  function batShape(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = "#9A78C8"; ctx.beginPath(); ctx.ellipse(0, 0, s * .12, s * .2, 0, 0, 7); ctx.fill(); [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * s * .08, -s * .05); ctx.quadraticCurveTo(d * s * .5, -s * .5, d * s * .9, -s * .1); ctx.quadraticCurveTo(d * s * .65, s * .05, d * s * .5, s * .12); ctx.quadraticCurveTo(d * s * .3, s * .02, d * s * .08, s * .2); ctx.fill(); }); ctx.restore(); }
+  // a drawn picture in a square box (x, y = top-left, z = size)
+  const DRAWN = {
+    canada(ctx, x, y, z) { const r = rand("ca"); for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; maplePath(ctx, x + z / 2 + Math.cos(a) * z * .42, y + z / 2 + Math.sin(a) * z * .4, z * (.07 + r() * .04), k % 2 ? "#D6232F" : "#E8838A", r() * 1.2 - .6); } flagCA(ctx, x + z / 2, y + z / 2, z * .36); },
+    usa(ctx, x, y, z) { const r = rand("us"); ctx.fillStyle = "#FFFFFF"; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; ctx.globalAlpha = .55 + r() * .45; star5(ctx, x + z / 2 + Math.cos(a) * z * .44, y + z / 2 + Math.sin(a) * z * .42, z * (.03 + r() * .025)); } ctx.globalAlpha = 1; flagUS(ctx, x + z / 2, y + z / 2, z * .42); },
+    poppy(ctx, x, y, z) { poppyShape(ctx, x + z / 2, y + z * .5, z * .34, .1); [[.16, .2, .12], [.84, .24, .1], [.2, .82, .1], [.82, .8, .12]].forEach(([a, b, c], k) => poppyShape(ctx, x + a * z, y + b * z, z * c, k)); },
+    halloween(ctx, x, y, z) { pumpkinShape(ctx, x + z * .5, y + z * .62, z * .4); pumpkinShape(ctx, x + z * .2, y + z * .78, z * .2); pumpkinShape(ctx, x + z * .8, y + z * .78, z * .22); batShape(ctx, x + z * .25, y + z * .2, z * .22); batShape(ctx, x + z * .72, y + z * .12, z * .16); batShape(ctx, x + z * .86, y + z * .34, z * .12); }
+  };
+  const PIC = (ctx, key, z) => ({ h: z, draw(y) { DRAWN[key](ctx, CX - z / 2, y, z); } });
   // the year-round cards: [picture, big words, small words]
   const SEASON = {
+    canada: ["canada", "Happy Canada Day", "RED, WHITE AND PROUD"], usa: ["usa", "Happy Fourth of July", "RED, WHITE AND BLUE"],
+    poppy: ["poppy", "We Remember", "HONOURING ALL WHO SERVED"], halloween: ["halloween", "Happy Halloween", "TRICKS, TREATS AND FUN"],
     thanks: ["thanks", "Thank You", "WITH GRATITUDE"], spring: ["spring", "Happy Spring", "FRESH STARTS AND BLOOMING DAYS"],
     easter: ["easter", "Happy Easter", "HOPE, JOY AND NEW BEGINNINGS"], valentine: ["valentine", "Happy Valentine's", "WARM WISHES TO YOU"],
     summer: ["summer", "Happy Summer", "SUNSHINE AND GOOD COMPANY"], thanksgiving: ["autumn", "Happy Thanksgiving", "GRATEFUL FOR YOU"],
@@ -4777,8 +4823,8 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       T(ctx, "MERRY CHRISTMAS", { size: 40, family: HEAD, color: "#2b2b2b", ls: 16 }).draw(790);
       LINE(ctx, 92, 4, "#151515").draw(870);
     } else if (SEASON[k]) {
-      const [pic, big, small] = SEASON[k], im = await artFor(pic, 446, 446);
-      stack([IMG(ctx, im, 446, 446), T(ctx, big, { fit: fit(ctx, big, SCRIPT, 400, "normal", 96, 60, 640, 200, 1.05), family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, small, { fit: fit(ctx, small, HEAD, 400, "normal", 22, 16, 620, 60, 1.3), family: HEAD, color: D.ink, ls: 6 })], 14, 40, H - 40);
+      const [pic, big, small] = SEASON[k], im = DRAWN[pic] ? null : await artFor(pic, 446, 446);
+      stack([DRAWN[pic] ? PIC(ctx, pic, 446) : IMG(ctx, im, 446, 446), T(ctx, big, { fit: fit(ctx, big, SCRIPT, 400, "normal", 96, 60, 640, 200, 1.05), family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, small, { fit: fit(ctx, small, HEAD, 400, "normal", 22, 16, 620, 60, 1.3), family: HEAD, color: D.ink, ls: 6 })], 14, 40, H - 40);
     } else {
       const sky = await artFor("sky", W, H); if (sky) ctx.drawImage(sky, 0, 0, W, H);
       const gl = await artFor("glasses", 475, 404);
@@ -4821,8 +4867,8 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       stack([IMG(ctx, im, 518, 353), T(ctx, "You're invited to " + a, { size: 36, family: HEAD, style: "italic", color: "#7a4e2d" }),
         T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 62, 34, 600, 260, 1.15), family: HEAD, color: "#1b5631", lh: 1.15 })], 16, 50, H - 50);
     } else if (D.art) {
-      const im = await artFor(D.art, 330, 330);
-      stack([IMG(ctx, im, 330, 330), T(ctx, "You're Invited", { size: 96, family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, "TO " + a.toUpperCase() + " ", { size: 24, family: HEAD, color: D.ink, ls: 8 }),
+      const im = DRAWN[D.art] ? null : await artFor(D.art, 330, 330);
+      stack([DRAWN[D.art] ? PIC(ctx, D.art, 330) : IMG(ctx, im, 330, 330), T(ctx, "You're Invited", { size: 96, family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, "TO " + a.toUpperCase() + " ", { size: 24, family: HEAD, color: D.ink, ls: 8 }),
         T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 56, 32, 600, 200, 1.15), family: HEAD, color: D.big, lh: 1.15 })], 16, 50, H - 50);
     } else if (k === "fun") {
       const s = 24; for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(i * s, 0, s, s * .5); ctx.fillRect(i * s, H - s * .5, s, s * .5); }
@@ -11357,6 +11403,22 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     $("#familyInput").setAttribute("aria-label", co ? "Company name" : "Family name");
   }
   let pickedMode = hubMode;
+  // 🌎 where you celebrate (Noëma): picks the holidays, cards and dates that fit your country
+  function hubCountry() {
+    const c = load("country", null); if (c) return c;
+    let cur = load("currency", null); if (!cur) { try { cur = guessCurrency(); } catch (e) { cur = "CAD"; } }
+    return cur === "USD" ? "US" : "CA";
+  }
+  window.hubCountry = hubCountry;
+  let pickedCountry = hubCountry();
+  const syncCountryPick = () => $$("#countryPick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.country === pickedCountry ? "true" : "false"));
+  function setCountry(c) {
+    save("country", c);
+    if (c !== "OT") { const cur = c === "US" ? "USD" : "CAD"; save("currency", cur); try { currency = cur; } catch (e) {} }
+  }
+  window.setHubCountry = setCountry;
+  if (window.NOEL_EDITION === "office") { $("#countryWrap").hidden = false; syncCountryPick(); }
+  $("#countryPick").addEventListener("click", e => { const b = e.target.closest("[data-country]"); if (!b) return; pickedCountry = b.dataset.country; syncCountryPick(); });
   $("#modePick").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b) return; pickedMode = b.dataset.mode; syncModePick(pickedMode); });
   const untouched = (list, defs) => list.length === defs.length && list.every((x, i) => x.name === (defs[i].name || defs[i]) && (x.score === undefined || x.score === 0) && (x.status === undefined || x.status === "idle"));
   function setHubMode(mode) {
@@ -11568,6 +11630,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
   $("#welcomeForm").addEventListener("submit", e => {
     e.preventDefault();
     setHubMode(pickedMode);
+    if (window.NOEL_EDITION === "office") setCountry(pickedCountry);
     family = $("#familyInput").value.trim(); save("family", family); applyFamily(); closeWelcome();
     if (family) toast(hubMode === "company" ? `🎄 Welcome, ${family} team!` : `🎄 Welcome, ${familyTitle(family)}!`);
   });
@@ -11767,7 +11830,8 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
   }
   function guardCard() { if (!String(ecard.msg || "").trim()) { toast("✏️ Write a short message first"); $("#cardMsg").focus(); return false; } return true; }
   function initCards() {
-    $("#cardPick").innerHTML = CARD_LIST.map(([k, ico], i) =>
+    const CC = window.hubCountry ? window.hubCountry() : "CA";
+    $("#cardPick").innerHTML = CARD_LIST.filter(([k]) => !(k === "canada" && CC === "US") && !(k === "usa" && CC === "CA")).map(([k, ico], i) =>
       (i === 0 ? `<p class="dpick-cap">Christmas &amp; New Year</p>` : i === 6 ? `<p class="dpick-cap">All year round</p>` : "") + `<button type="button" class="dpick d-${k}" data-card="${k}" aria-pressed="false"><span class="dp-swatch">${ico}</span><span>${INVITE.CARDS[k].name}</span></button>`).join("");
     $("#cardTo").value = ecard.to || ""; $("#cardMsg").value = ecard.msg || ""; $("#cardFrom").value = ecard.fr || "";
     const office = [["💼 Thank you, team", "Thank you for all your hard work this year. Wishing you and your family a restful, joyful holiday season."], ["🥂 Great year ahead", "Merry Christmas to a wonderful team! Here's to a happy holiday and an even better year ahead."]];
@@ -11790,6 +11854,10 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     summer: [["☀️ Sunny", "Happy Summer! Wishing you long sunny days and relaxing evenings."], ["🍉 Enjoy", "Enjoy the sunshine, the barbecues and every moment of the summer."], ["🌊 Good company", "Happy summer! Hope your days are filled with sunshine and good company."], ["🏢 Team", "Happy Summer to a wonderful team! Enjoy your time off and come back refreshed."]],
     thanksgiving: [["🍂 Family", "Wishing you a Thanksgiving full of good food, laughter and the people you love."], ["🙏 Grateful", "Thank you for being part of my life. Happy Thanksgiving!"], ["🥧 Whole family", "We are so grateful for you. Happy Thanksgiving to you and your family."], ["🏢 Team", "Happy Thanksgiving! Thank you for all your hard work. We are grateful for this team."]],
     birthday: [["🎂 Cake", "Happy Birthday! Wishing you a day filled with cake, laughter and everything you love."], ["🎉 New year", "Happy Birthday! May this year bring you everything you hoped for."], ["🤗 Friend", "Happy Birthday to a wonderful friend. Thanks for all the good times."], ["🏢 Team", "Happy Birthday! The whole team is thinking of you today. Enjoy your day!"]],
+    canada: [["🍁 Proud", "Happy Canada Day! Wishing you a sunny day with the people you love."], ["🎆 Fireworks", "Enjoy the fireworks and the long summer day. Happy Canada Day!"], ["🤝 Team", "Happy Canada Day to a wonderful team. Enjoy the long weekend!"]],
+    usa: [["🎆 Sparkling", "Happy Fourth of July! Wishing you a sparkling day with the people you love."], ["🍔 Cookout", "Hope your grill is hot and your evening is full of fireworks."], ["🤝 Team", "Happy Fourth of July to a wonderful team. Enjoy the holiday!"]],
+    poppy: [["🌺 Lest we forget", "Lest we forget. Thank you to all who served."], ["🎖️ Thank you", "Thank you for your service. We are so grateful."], ["🕊️ Remembering", "Remembering with gratitude today and always."]],
+    halloween: [["🎃 Spooky", "Wishing you a spooky, sweet and happy Halloween!"], ["👻 Boo", "Boo! Hope your day is full of treats."], ["🦇 Fun", "Have a fang-tastic Halloween!"]],
     thanks: [["🌼 Heartfelt", "Thank you so much. It means more than I can say."], ["🤗 Kindness", "Thank you for your kindness. I truly appreciate everything you did."], ["🎁 Gift", "Thank you for the thoughtful gift. I love it."], ["🏢 Work", "Thank you for your hard work and dedication. It does not go unnoticed."]]
   };
   function cardIdeaList() { const S = window.__cardSets || { office: [], fam: [] }; return CARD_OCC[ecard.d] || (hubMode === "company" ? S.office.concat(S.fam) : S.fam); }
@@ -16001,7 +16069,7 @@ const PC_DESIGNS = [
     { id: "easter", name: "Easter or spring lunch", m: 4, cat: "cele", start: "12:00", end: "13:30", acts: ["catered", "games"], theme: "Spring", hint: "Easter Sunday moves every year. Plan it for the Thursday or Friday before.", sign: "Happy spring! Grab a plate and an egg.", chk: [[28, "Pick the date (the Thursday or Friday before Easter) and get approval"], [21, "Book the room and set the budget"], [14, "Decide the food: catered, potluck or baked treats"], [14, "Plan an egg hunt or spring games with small prizes"], [10, "Ask about dietary needs and allergies"], [7, "Send the invitation and collect RSVPs"], [7, "Order spring decorations, baskets and eggs"], [3, "Confirm the headcount with the caterer"], [2, "Buy prizes and treat bags"], [1, "Hide the eggs or set up the games"], [0, "Set out the food and welcome everyone"]] },
     { id: "boss", name: "Boss's Day", m: 10, cat: "rec", start: "15:00", end: "15:30", acts: ["catered"], hint: "October 16 in many countries. Check yours.", sign: "Thank you for leading us.", chk: [[14, "Decide on a card or small gift"], [10, "Pass the card around"], [3, "Order a treat or flowers"], [0, "Present it"]] },
     { id: "costume", name: "Costume or pumpkin contest", m: 10, cat: "team", start: "15:00", end: "16:30", acts: ["games", "sweater"], theme: "Fall fun", sign: "Costume contest. Vote at 3:30.", chk: [[14, "Pick the date and the rules"], [7, "Send the invitation"], [3, "Buy small prizes"], [0, "Set up voting slips and snacks"]] },
-    { id: "thanksgiving", name: "Thanksgiving potluck", m: 11, cat: "cele", start: "12:00", end: "13:30", acts: ["potluck"], theme: "Gratitude", hint: "The date differs by country. Check yours.", sign: "Thankful for this team.", chk: [[21, "Pick the date and the room"], [14, "Send the potluck sign-up sheet"], [7, "Remind people what is still needed"], [2, "Gather plates, cutlery and serving spoons"], [0, "Set up the table and share what you are thankful for"]] },
+    { id: "thanksgiving", c: "US OT", name: "Thanksgiving potluck", m: 11, cat: "cele", start: "12:00", end: "13:30", acts: ["potluck"], theme: "Gratitude", hint: "The fourth Thursday in November in the U.S.", sign: "Thankful for this team.", chk: [[21, "Pick the date and the room"], [14, "Send the potluck sign-up sheet"], [7, "Remind people what is still needed"], [2, "Gather plates, cutlery and serving spoons"], [0, "Set up the table and share what you are thankful for"]] },
     { id: "drive", name: "Food or toy drive", m: 11, cat: "comm", start: "09:00", end: "17:00", acts: ["charity"], sign: "Drop your donation here.", chk: [[28, "Choose the charity and ask what they need"], [21, "Set a goal"], [14, "Announce it and put out a collection box"], [3, "Remind the team"], [0, "Count and deliver the donations"]] },
     { id: "holiday", name: "Holiday Party", m: 12, cat: "cele", start: "17:00", end: "21:00", acts: ["potluck", "gifts", "awards", "games"], theme: "", sign: "Happy holidays!", chk: [[56, "Get the budget and date approved"], [42, "Book the venue or caterer"], [28, "Send the save-the-date"], [21, "Plan activities and the gift exchange"], [14, "Order food and drinks"], [7, "Confirm the headcount and allergies"], [2, "Print signs and certificates"], [0, "Set up and celebrate"]] },
     // 🤝 non-profit dates (shown when "Non-profit dates" is on)
@@ -16010,18 +16078,32 @@ const PC_DESIGNS = [
     { id: "womensday", np: 1, name: "International Women's Day", m: 3, cat: "cele", start: "12:00", end: "13:30", acts: ["catered"], hint: "March 8", sign: "Happy International Women's Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "springappeal", np: 1, name: "Spring appeal", m: 3, cat: "comm", start: "09:00", end: "17:00", acts: [], hint: "Start planning in February so it goes out in March or April.", sign: "Our spring appeal is on. Thank you!", chk: [[42, "Choose the goal and the story"], [28, "Write the letter, email and posts"], [21, "Update the donor list"], [14, "Send the appeal"], [7, "Send a friendly reminder"], [0, "Thank every donor"]] },
     { id: "volweek", np: 1, name: "Volunteer appreciation", m: 4, cat: "rec", start: "12:00", end: "13:30", acts: ["catered", "gifts"], hint: "National Volunteer Week is in April in Canada.", sign: "Thank you, volunteers!", chk: [[21, "Pick the date and book the space"], [14, "Make a list of every volunteer"], [10, "Order food and small thank-you gifts"], [7, "Send the invitation"], [0, "Say thank you, by name"]] },
-    { id: "access", np: 1, name: "National Accessibility Week", m: 5, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "Starts the last Sunday in May.", sign: "National Accessibility Week.", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
-    { id: "indigenous", np: 1, name: "National Indigenous Peoples Day", m: 6, cat: "learn", start: "12:00", end: "13:30", acts: [], hint: "June 21", sign: "National Indigenous Peoples Day.", chk: [[21, "Find a local event or speaker"], [14, "Plan how the team will take part"], [7, "Share the plan with the team"], [0, "Take part, listen and learn"]] },
+    { id: "access", c: "CA", np: 1, name: "National Accessibility Week", m: 5, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "Starts the last Sunday in May.", sign: "National Accessibility Week.", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
+    { id: "indigenous", c: "CA", np: 1, name: "National Indigenous Peoples Day", m: 6, cat: "learn", start: "12:00", end: "13:30", acts: [], hint: "June 21", sign: "National Indigenous Peoples Day.", chk: [[21, "Find a local event or speaker"], [14, "Plan how the team will take part"], [7, "Share the plan with the team"], [0, "Take part, listen and learn"]] },
     { id: "gala", np: 1, name: "Gala or fundraising event", m: 6, cat: "cele", start: "18:00", end: "22:00", acts: ["catered", "music", "awards"], hint: "Big events need 6 months or more to plan. June also has the Great Canadian Giving Challenge.", sign: "Welcome to our gala!", chk: [[180, "Set the goal, date and budget"], [150, "Book the venue and caterer"], [120, "Ask sponsors"], [60, "Send the invitations and sell tickets"], [30, "Gather auction or raffle items"], [7, "Confirm the headcount and the run of the night"], [0, "Welcome everyone and thank your sponsors"]] },
     { id: "fiscal", np: 1, name: "Fiscal year-end check-in", m: 6, cat: "learn", start: "10:00", end: "11:00", acts: [], hint: "June 30 for many organizations.", sign: "", chk: [[21, "Gather the year's numbers"], [14, "Check the budget against what was spent"], [7, "Book the board or team meeting"], [0, "Review the year and set next year's goals"]] },
     { id: "npday", np: 1, name: "National Nonprofit Day", m: 8, cat: "rec", start: "12:00", end: "13:30", acts: ["catered"], hint: "August 17", sign: "Happy National Nonprofit Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "charityday", np: 1, name: "International Day of Charity", m: 9, cat: "comm", start: "12:00", end: "13:00", acts: ["charity"], hint: "September 5", sign: "Happy International Day of Charity!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
-    { id: "orange", np: 1, name: "Orange Shirt Day", m: 9, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "September 30, the National Day for Truth and Reconciliation.", sign: "Every Child Matters.", chk: [[21, "Order orange shirts if the team wants them"], [14, "Find a local event or a speaker"], [7, "Share the plan with the team"], [0, "Wear orange, listen and learn"]] },
+    { id: "orange", c: "CA", np: 1, name: "Orange Shirt Day", m: 9, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "September 30, the National Day for Truth and Reconciliation.", sign: "Every Child Matters.", chk: [[21, "Order orange shirts if the team wants them"], [14, "Find a local event or a speaker"], [7, "Share the plan with the team"], [0, "Wear orange, listen and learn"]] },
     { id: "mentalhealth", np: 1, name: "World Mental Health Day", m: 10, cat: "well", start: "12:00", end: "13:00", acts: [], hint: "October 10", sign: "Take care of yourself today.", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "givingtuesday", np: 1, name: "GivingTuesday campaign", m: 11, cat: "comm", start: "09:00", end: "21:00", acts: [], hint: "The Tuesday after U.S. Thanksgiving (November 30, 2027). Ask a local business to match gifts.", sign: "It's GivingTuesday!", chk: [[42, "Set the goal and ask for a matching sponsor"], [28, "Write the emails and posts"], [14, "Tell supporters it's coming"], [7, "Send a reminder"], [0, "Post through the day and share the total"], [0, "Thank every donor within two days"]] },
     { id: "volday", np: 1, name: "International Volunteer Day", m: 12, cat: "rec", start: "12:00", end: "13:00", acts: ["gifts"], hint: "December 5", sign: "Thank you, volunteers!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "yearend", np: 1, name: "Year-end appeal and tax receipts", m: 12, cat: "comm", start: "09:00", end: "17:00", acts: [], hint: "Gifts must arrive by December 31 for this year's tax receipt.", sign: "Thank you for giving this year!", chk: [[42, "Write the year-end letter and posts"], [28, "Send the appeal"], [14, "Send a reminder"], [3, "Last-chance reminder before December 31"], [0, "Thank every donor"]] },
-    { id: "canadaday", name: "Canada Day celebration", m: 7, cat: "cele", start: "12:00", end: "14:00", acts: ["potluck", "games"], theme: "Red and white", hint: "July 1. Plan it for the work day before if it falls on a weekend.", sign: "Happy Canada Day!", chk: OY_GEN },
+    { id: "canadaday", c: "CA", name: "Canada Day celebration", m: 7, cat: "cele", start: "12:00", end: "14:00", acts: ["potluck", "games"], theme: "Red and white", hint: "July 1. Plan it for the work day before if it falls on a weekend.", sign: "Happy Canada Day!", chk: OY_GEN },
+    // 🇨🇦 Canada
+    { id: "thanksgivingca", c: "CA", name: "Thanksgiving potluck", m: 10, cat: "cele", start: "12:00", end: "13:30", acts: ["potluck"], theme: "Gratitude", hint: "The second Monday in October in Canada. Plan it for the work week before.", sign: "Thankful for this team.", chk: [[21, "Pick the date and the room"], [14, "Send the potluck sign-up sheet"], [7, "Remind people what is still needed"], [2, "Gather plates, cutlery and serving spoons"], [0, "Set up the table and share what you are thankful for"]] },
+    { id: "familyday", c: "CA", name: "Family Day long-weekend treat", m: 2, cat: "team", start: "14:30", end: "15:30", acts: ["catered"], hint: "The third Monday in February in B.C. and most provinces. Plan it for the Friday before.", sign: "Enjoy the long weekend!", chk: OY_GEN },
+    { id: "victoria", c: "CA", name: "Victoria Day long-weekend kick-off", m: 5, cat: "team", start: "14:30", end: "15:30", acts: ["catered"], hint: "The Monday before May 25. Plan it for the Friday before.", sign: "Happy long weekend!", chk: OY_GEN },
+    { id: "labourca", c: "CA", name: "Labour Day long-weekend send-off", m: 9, cat: "team", start: "14:30", end: "15:30", acts: ["catered"], hint: "The first Monday in September. Plan it for the Friday before.", sign: "Enjoy the last long weekend of summer!", chk: OY_GEN },
+    { id: "remembrance", c: "CA", name: "Remembrance Day moment of silence", m: 11, cat: "comm", start: "10:55", end: "11:15", acts: [], hint: "November 11. Two minutes of silence at 11 a.m.", sign: "Lest we forget.", chk: [[14, "Order poppies for the team"], [7, "Tell the team about the moment of silence"], [1, "Set an alarm for 10:55 a.m."], [0, "Gather at 10:55 for two minutes of silence at 11"]] },
+    // 🇺🇸 United States
+    { id: "mlk", c: "US", name: "MLK Day of Service", m: 1, cat: "comm", start: "09:00", end: "12:00", acts: ["charity"], hint: "The third Monday in January.", sign: "A day on, not a day off.", chk: [[21, "Choose a local charity or project"], [14, "Ask who would like to volunteer"], [7, "Confirm the plan with the charity"], [0, "Volunteer together and share photos"]] },
+    { id: "presidents", c: "US", name: "Presidents' Day long-weekend treat", m: 2, cat: "team", start: "14:30", end: "15:30", acts: ["catered"], hint: "The third Monday in February. Plan it for the Friday before.", sign: "Enjoy the long weekend!", chk: OY_GEN },
+    { id: "memorial", c: "US", name: "Memorial Day cookout", m: 5, cat: "cele", start: "11:30", end: "13:30", acts: ["potluck"], hint: "The last Monday in May. Plan it for the Friday before.", sign: "Honouring those who served.", chk: OY_GEN },
+    { id: "juneteenth", c: "US", name: "Juneteenth celebration", m: 6, cat: "learn", start: "12:00", end: "13:30", acts: ["catered"], hint: "June 19", sign: "Happy Juneteenth!", chk: OY_GEN },
+    { id: "july4", c: "US", name: "Fourth of July celebration", m: 7, cat: "cele", start: "12:00", end: "14:00", acts: ["potluck", "games"], theme: "Red, white and blue", hint: "July 4. Plan it for the work day before.", sign: "Happy Fourth of July!", chk: OY_GEN },
+    { id: "laborus", c: "US", name: "Labor Day cookout", m: 9, cat: "cele", start: "11:30", end: "13:30", acts: ["potluck"], hint: "The first Monday in September. Plan it for the Friday before.", sign: "Enjoy the long weekend!", chk: OY_GEN },
+    { id: "veterans", c: "US", name: "Veterans Day thank-you", m: 11, cat: "rec", start: "11:00", end: "11:30", acts: [], hint: "November 11", sign: "Thank you for your service.", chk: [[14, "Find out who on the team served"], [7, "Plan a short thank-you"], [0, "Thank them in person"]] },
     { id: "custom", name: "My own event", m: 0, cat: "cele", start: "12:00", end: "13:30", acts: [], sign: "", chk: OY_GEN }
   ];
   let oy = load("officeyear", null) || { events: [], active: "", people: [], budget: 0, gift: 0, sub: "cal", year: new Date().getFullYear(), fired: {} };
@@ -16153,8 +16235,9 @@ const PC_DESIGNS = [
     return `${soon.length ? `<div class="card pt-card oy-soonbox"><h3>⏰ Coming up</h3>${soon.map(e => `<button type="button" class="oy-soon" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${oyDay(e.date)} · ${oyIn(e.date) === 0 ? "today" : "in " + oyIn(e.date) + " days"}</small></button>`).join("")}</div>` : ""}
       <div class="oy-yr"><button type="button" data-oyyr="-1" aria-label="Previous year">‹</button><b>${Y}</b><button type="button" data-oyyr="1" aria-label="Next year">›</button></div>
       <p class="host-rem">Tap an event to open it. Tap a suggestion to add it to your year, with a ready checklist.</p>
+      <div class="off-sub">${[["CA", "🇨🇦 Canada"], ["US", "🇺🇸 U.S."], ["OT", "🌍 Other"]].map(([k, l]) => `<button type="button" class="chip${(window.hubCountry ? window.hubCountry() : "CA") === k ? " on" : ""}" data-oycc="${k}">${l}</button>`).join("")}</div>
       <div class="off-sub"><button type="button" class="chip${oy.np ? " on" : ""}" data-oynp aria-pressed="${oy.np ? "true" : "false"}">🤝 Non-profit dates: ${oy.np ? "On" : "Off"}</button></div>
-      <div class="oy-year">${OY_MONTHS.map((mn, i) => { const m = i + 1, here = evs.filter(e => e.month === m), sug = OY_TYPES.filter(t => t.m === m && !used.has(t.id) && (!t.np || oy.np));
+      <div class="oy-year">${OY_MONTHS.map((mn, i) => { const m = i + 1, here = evs.filter(e => e.month === m), CC = window.hubCountry ? window.hubCountry() : "CA", sug = OY_TYPES.filter(t => t.m === m && !used.has(t.id) && (!t.np || oy.np) && (!t.c || t.c.split(" ").includes(CC)));
         return `<div class="oy-m${m === curM ? " now" : ""}"><h4>${mn}</h4>${here.map(e => `<div class="oy-e${e.id === oy.active ? " on" : ""}"><button type="button" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${e.date ? oyDay(e.date) : "date not set"} · ${money(oyCost(e))}</small></button>${e.id === oy.active ? "" : `<button type="button" class="icon-btn" data-oyrm="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button>`}</div>${Y <= now.getFullYear() ? `<button type="button" class="classy-link oy-rep" data-oyrep="${e.id}">Plan again in ${Y + 1}</button>` : ""}`).join("")}
           ${sug.map(t => `<button type="button" class="oy-s" data-oyadd="${t.id}" data-oym="${m}"${t.hint ? ` title="${esc(t.hint)}"` : ""}>+ ${esc(t.name)}</button>`).join("")}</div>`; }).join("")}</div>
       <form class="card pt-card org-ev-form" id="oyAddForm" autocomplete="off"><h3>➕ Add my own</h3>
@@ -16210,6 +16293,7 @@ const PC_DESIGNS = [
   $("#view-office").addEventListener("click", e => {
     const t = e.target, q = s => t.closest(s); let b;
     if ((b = q("[data-oysub]"))) { oy.sub = b.dataset.oysub; saveOy(); renderOffice(); return; }
+    if ((b = q("[data-oycc]"))) { if (window.setHubCountry) window.setHubCountry(b.dataset.oycc); renderOffice(); toast(b.dataset.oycc === "US" ? "🇺🇸 U.S. holidays and dates" : b.dataset.oycc === "CA" ? "🇨🇦 Canadian holidays and dates" : "🌍 General dates only"); return; }
     if ((b = q("[data-oynp]"))) { oy.np = oy.np ? 0 : 1; saveOy(); renderOffice(); toast(oy.np ? "🤝 Non-profit dates added to the calendar" : "Non-profit dates hidden"); return; }
     if ((b = q("[data-oyyr]"))) { oy.year += +b.dataset.oyyr; saveOy(); renderOffice(); return; }
     if ((b = q("[data-oyopen]"))) { oySwitch(b.dataset.oyopen); return; }

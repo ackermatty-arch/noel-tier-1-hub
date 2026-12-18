@@ -50,7 +50,7 @@ assert off != s
 # Noëma also has the Thank You card
 _cl = 'const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"]];'
 assert _cl in off
-off = off.replace(_cl, _cl.replace('["nyc", "🥂"]]', '["nyc", "🥂"], ["thanks", "🌼"], ["birthday", "🎂"], ["spring", "🌸"], ["easter", "🐣"], ["valentine", "💌"], ["summer", "☀️"], ["thanksgiving", "🍂"]]'), 1)
+off = off.replace(_cl, _cl.replace('["nyc", "🥂"]]', '["nyc", "🥂"], ["thanks", "🌼"], ["birthday", "🎂"], ["spring", "🌸"], ["easter", "🐣"], ["valentine", "💌"], ["summer", "☀️"], ["thanksgiving", "🍂"], ["halloween", "🎃"], ["poppy", "🌺"], ["canada", "🍁"], ["usa", "🇺🇸"]]'), 1)
 # Noëma plans all year round, so its invitations have year-round designs and office party types too
 _dl = '''{ k: "fun", name: "Fun Festive", ico: "🎉" }, { k: "ny", name: "Midnight Champagne", ico: "🥂" }
   ];'''
@@ -58,11 +58,12 @@ assert _dl in off
 off = off.replace(_dl, _dl.replace('''ico: "🥂" }
   ];''', '''ico: "🥂" },
     { k: "garden", name: "Spring Garden", ico: "🌸" }, { k: "sunny", name: "Sunny Summer", ico: "☀️" }, { k: "cake", name: "Birthday Cake", ico: "🎂" },
-    { k: "autumn", name: "Autumn Harvest", ico: "🍂" }, { k: "bloom", name: "Thank You Bouquet", ico: "🌼" }
+    { k: "autumn", name: "Autumn Harvest", ico: "🍂" }, { k: "bloom", name: "Thank You Bouquet", ico: "🌼" },
+    { k: "spooky", name: "Spooky Halloween", ico: "🎃" }, { k: "maple", name: "Canada Day Maple", ico: "🍁" }, { k: "stars", name: "Stars and Stripes", ico: "🇺🇸" }
   ];'''), 1)
 _ev = 'const EVENTS = ["Christmas Party", "Christmas Dinner", "Cookie Exchange", "Ugly Sweater Party", "Holiday Open House", "New Year\'s Eve Party"];'
 assert _ev in off, "events"
-off = off.replace(_ev, _ev[:-2] + ', "New Year Kick-off Lunch", "Random Acts of Kindness Week", "Employee Appreciation Day", "Administrative Professionals Week", "Earth Day Clean-up", "Easter or Spring Lunch", "Wellness Walk Challenge", "Pizza Party", "Summer BBQ or Picnic", "Ice Cream Social", "Learning Lunch", "Boss\'s Day", "Costume or Pumpkin Contest", "Thanksgiving Potluck", "Food or Toy Drive", "Holiday Party", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Work Anniversary", "Fundraising Gala", "Volunteer Appreciation", "Donor Thank-You", "GivingTuesday", "Canada Day Celebration"];', 1)
+off = off.replace(_ev, _ev[:-2] + ', "New Year Kick-off Lunch", "Random Acts of Kindness Week", "Employee Appreciation Day", "Administrative Professionals Week", "Earth Day Clean-up", "Easter or Spring Lunch", "Wellness Walk Challenge", "Pizza Party", "Summer BBQ or Picnic", "Ice Cream Social", "Learning Lunch", "Boss\'s Day", "Costume or Pumpkin Contest", "Thanksgiving Potluck", "Food or Toy Drive", "Holiday Party", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Work Anniversary", "Fundraising Gala", "Volunteer Appreciation", "Donor Thank-You", "GivingTuesday", "Canada Day Celebration", "Family Day Treat", "Victoria Day Kick-off", "Labour Day Send-off", "Remembrance Day Gathering", "MLK Day of Service", "Presidents\' Day Treat", "Memorial Day Cookout", "Juneteenth Celebration", "Fourth of July Celebration", "Labor Day Cookout", "Veterans Day Thank-You"];', 1)
 # ✦ the Office Edition has its own name: Noëma (the Family Edition stays Noël)
 import re as _re, base64 as _b64
 _pearl = _b64.b64encode(open("office-assets/icon-office-192.png", "rb").read()).decode()
