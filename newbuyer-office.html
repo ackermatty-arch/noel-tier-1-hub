@@ -4214,7 +4214,7 @@ const INVITE = (() => {
   //   { t: "c", d: design, to: recipient, msg: message, fr: sign-off }
   // ✏️ Music is fixed per design:
   const CARD_MUSIC = { noel: "holynight", tree: "wish", garland: "christmas", mountain: "holynight", nordic: "wish", nyc: "newyear" };
-  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear" };
+  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear", garden: "spring", sunny: "summer", cake: "birthday", autumn: "thanksgiving", bloom: "thanks" };
 
   const bz = (t, p0, p1, p2, p3) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]); };
   const fourStar = (cx, cy, L, s, fill) => `<path d="M${cx} ${cy - L} C${cx + 1} ${cy - s} ${cx + s} ${cy - 1} ${cx + L} ${cy} C${cx + s} ${cy + 1} ${cx + 1} ${cy + s} ${cx} ${cy + L} C${cx - 1} ${cy + s} ${cx - s} ${cy + 1} ${cx - L} ${cy} C${cx - s} ${cy - 1} ${cx - 1} ${cy - s} ${cx} ${cy - L}Z" fill="${fill}"/>`;
@@ -4397,7 +4397,7 @@ const INVITE = (() => {
     return wrap;
   }
 
-  const art = { noel: artNoel, tree: artTree, garland: artGarland, mountain: artMountain, nordic: artNordic, sky, glasses, pine: pineScene, lights, stars: goldStars, thanks: artThanksYou };
+  const art = { noel: artNoel, tree: artTree, garland: artGarland, mountain: artMountain, nordic: artNordic, sky, glasses, pine: pineScene, lights, stars: goldStars, thanks: artThanksYou, spring: artSpring, easter: artEaster, valentine: artValentine, summer: artSummer, autumn: artThanks, birthday: artBirthday };
   return { art, build, buildCard, CARDS, CARD_MUSIC, INVITE_MUSIC_BY_DESIGN, cardEmoji, cardInfo, encode, decode, fmtDate, fmtTime, smsHref, mailHref, isIOS, emojiFor };
 })();
 </script>
@@ -4700,13 +4700,24 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     mountain: { bg: () => "#0a1230", ink: "#FFFFFF", acc: "#e8c777", snow: "#ffffff" },
     nordic:   { bg: () => "#FFFFFF", ink: "#2b2b2b", acc: "#2b2b2b", sparkle: "#c99a3c" },
     thanks:   { bg: () => "#eef3e9", ink: "#3f6b4a", acc: "#b08a2e", sparkle: "#b08a2e" },
+    spring:   { bg: () => "#F5F9EF", ink: "#3F6B4A", acc: "#C4577A" },
+    easter:   { bg: () => "#FBF6EC", ink: "#6B5A8A", acc: "#7B5EA7" },
+    valentine:{ bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#7A1D33"); g.addColorStop(1, "#4A0F20"); return g; }, ink: "#F3DCB0", acc: "#E3C27B", frame: "rgba(227,194,123,.6)" },
+    summer:   { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF3CF"); g.addColorStop(1, "#FFE2A0"); return g; }, ink: "#7A4A10", acc: "#D9701A" },
+    thanksgiving: { bg: () => "#3B2616", ink: "#ECD9B0", acc: "#E8A24A", frame: "rgba(232,162,74,.55)" },
+    birthday: { bg: () => "#FFF7EE", ink: "#6B4A52", acc: "#D6456F" },
     nyc:      { bg: NIGHT, ink: "#E6E6E6", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" }
   };
   const INV = {
     gold: { bg: () => "#FFFFFF", ink: "#2c3a30", big: "#1f4a33", acc: "#c49a3c", sparkle: "#c49a3c" },
     pine: { bg: () => "#FFFFFF", ink: "#2f2a24", big: "#1b5631", acc: "#151515", snow: "#bcd3e6" },
     fun:  { bg: () => "#151515", ink: "#FFFFFF", big: "#FFFFFF", acc: "#ffe9a8", snow: "#ffffff" },
-    ny:   { bg: NIGHT, ink: "#E6E6E6", big: "#FFFFFF", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" }
+    ny:   { bg: NIGHT, ink: "#E6E6E6", big: "#FFFFFF", acc: "#e8c777", frame: "rgba(232,199,119,.55)", sparkle: "#e8c777" },
+    garden: { bg: () => "#F5F9EF", ink: "#3F6B4A", big: "#2F5A3A", acc: "#C4577A", art: "spring", frame: "rgba(196,87,122,.45)" },
+    sunny:  { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF3CF"); g.addColorStop(1, "#FFE2A0"); return g; }, ink: "#7A4A10", big: "#6A3C08", acc: "#D9701A", art: "summer", frame: "rgba(217,112,26,.45)" },
+    cake:   { bg: () => "#FFF7EE", ink: "#6B4A52", big: "#5A3842", acc: "#D6456F", art: "birthday", frame: "rgba(214,69,111,.4)" },
+    autumn: { bg: () => "#3B2616", ink: "#ECD9B0", big: "#FFF1D6", acc: "#E8A24A", art: "autumn", frame: "rgba(232,162,74,.55)" },
+    bloom:  { bg: () => "#EEF3E9", ink: "#3F6B4A", big: "#2F5A3A", acc: "#B08A2E", art: "thanks", frame: "rgba(176,138,46,.5)" }
   };
   const art = {};     // finished pictures of each design's artwork, made once
   async function artFor(key, w, h) {
@@ -4719,6 +4730,12 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       nordic: () => svgImg(a.nordic(), "0 -70 200 270", w, h),
       sky: () => svgImg(a.sky(), "0 0 100 140", w, h, "none"),
       thanks: () => svgImg(a.thanks(), "0 0 200 200", w, h),
+      spring: () => svgImg(a.spring(), "0 0 200 200", w, h),
+      easter: () => svgImg(a.easter(), "0 0 200 200", w, h),
+      valentine: () => svgImg(a.valentine(), "0 0 200 200", w, h),
+      summer: () => svgImg(a.summer(), "0 0 200 200", w, h),
+      autumn: () => svgImg(a.autumn(), "0 0 200 200", w, h),
+      birthday: () => svgImg(a.birthday(), "0 0 200 200", w, h),
       glasses: () => svgImg(a.glasses(), "0 0 200 170", w, h),
       pine: () => svgImg(a.pine(), "0 0 220 150", w, h),
       lights: () => svgImg(a.lights(), "0 0 300 50", w, h, "none"),
@@ -4732,6 +4749,13 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     if (D.frame) { ctx.strokeStyle = D.frame; ctx.lineWidth = 2; rr(ctx, 28, 28, W - 56, H - 56, 20); ctx.stroke(); }
   }
 
+  // the year-round cards: [picture, big words, small words]
+  const SEASON = {
+    thanks: ["thanks", "Thank You", "WITH GRATITUDE"], spring: ["spring", "Happy Spring", "FRESH STARTS AND BLOOMING DAYS"],
+    easter: ["easter", "Happy Easter", "HOPE, JOY AND NEW BEGINNINGS"], valentine: ["valentine", "Happy Valentine's", "WARM WISHES TO YOU"],
+    summer: ["summer", "Happy Summer", "SUNSHINE AND GOOD COMPANY"], thanksgiving: ["autumn", "Happy Thanksgiving", "GRATEFUL FOR YOU"],
+    birthday: ["birthday", "Happy Birthday", "MAKE A WISH"]
+  };
   // ---------- card faces ----------
   async function cardFront(d) {
     const k = CARDS[d.d] ? d.d : "noel", D = CARDS[k], c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -4753,9 +4777,9 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       IMG(ctx, im, 504, 680).draw(64);
       T(ctx, "MERRY CHRISTMAS", { size: 40, family: HEAD, color: "#2b2b2b", ls: 16 }).draw(790);
       LINE(ctx, 92, 4, "#151515").draw(870);
-    } else if (k === "thanks") {
-      const im = await artFor("thanks", 446, 446);
-      stack([IMG(ctx, im, 446, 446), T(ctx, "Thank You", { size: 96, family: SCRIPT, color: "#b08a2e", lh: 1.05 }), T(ctx, "WITH GRATITUDE", { size: 22, family: HEAD, color: "#3f6b4a", ls: 6 })], 14, 40, H - 40);
+    } else if (SEASON[k]) {
+      const [pic, big, small] = SEASON[k], im = await artFor(pic, 446, 446);
+      stack([IMG(ctx, im, 446, 446), T(ctx, big, { fit: fit(ctx, big, SCRIPT, 400, "normal", 96, 60, 640, 200, 1.05), family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, small, { fit: fit(ctx, small, HEAD, 400, "normal", 22, 16, 620, 60, 1.3), family: HEAD, color: D.ink, ls: 6 })], 14, 40, H - 40);
     } else {
       const sky = await artFor("sky", W, H); if (sky) ctx.drawImage(sky, 0, 0, W, H);
       const gl = await artFor("glasses", 475, 404);
@@ -4797,6 +4821,10 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
       const im = await artFor("pine", 518, 353);
       stack([IMG(ctx, im, 518, 353), T(ctx, "You're invited to " + a, { size: 36, family: HEAD, style: "italic", color: "#7a4e2d" }),
         T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 62, 34, 600, 260, 1.15), family: HEAD, color: "#1b5631", lh: 1.15 })], 16, 50, H - 50);
+    } else if (D.art) {
+      const im = await artFor(D.art, 330, 330);
+      stack([IMG(ctx, im, 330, 330), T(ctx, "You're Invited", { size: 96, family: SCRIPT, color: D.acc, lh: 1.05 }), T(ctx, "TO " + a.toUpperCase() + " ", { size: 24, family: HEAD, color: D.ink, ls: 8 }),
+        T(ctx, ev, { fit: fit(ctx, ev, HEAD, 400, "normal", 56, 32, 600, 200, 1.15), family: HEAD, color: D.big, lh: 1.15 })], 16, 50, H - 50);
     } else if (k === "fun") {
       const s = 24; for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(i * s, 0, s, s * .5); ctx.fillRect(i * s, H - s * .5, s, s * .5); }
       ctx.lineWidth = 0; for (let i = 0; i < 90; i++) { ctx.fillStyle = i % 2 ? "#151515" : "#ffffff"; ctx.fillRect(0, i * s, s * .5, s); ctx.fillRect(W - s * .5, i * s, s * .5, s); }
@@ -11554,10 +11582,12 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
      so guests never need a website or an app.
      ============================================================ */
   // ✏️ Party types in the picker ("Custom" is added automatically)
-  const EVENTS = ["Christmas Party", "Christmas Dinner", "Cookie Exchange", "Ugly Sweater Party", "Holiday Open House", "New Year's Eve Party"];
+  const EVENTS = ["Christmas Party", "Christmas Dinner", "Cookie Exchange", "Ugly Sweater Party", "Holiday Open House", "New Year's Eve Party", "Summer BBQ", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Staff Appreciation Day", "Work Anniversary", "Spring Social", "Easter Brunch", "Valentine's Treats", "Canada Day Celebration", "Halloween Party", "Thanksgiving Potluck"];
   const DESIGNS = [
     { k: "gold", name: "Classic Gold", ico: "✨" }, { k: "pine", name: "Cozy Pine Cone", ico: "🌲" },
-    { k: "fun", name: "Fun Festive", ico: "🎉" }, { k: "ny", name: "Midnight Champagne", ico: "🥂" }
+    { k: "fun", name: "Fun Festive", ico: "🎉" }, { k: "ny", name: "Midnight Champagne", ico: "🥂" },
+    { k: "garden", name: "Spring Garden", ico: "🌸" }, { k: "sunny", name: "Sunny Summer", ico: "☀️" }, { k: "cake", name: "Birthday Cake", ico: "🎂" },
+    { k: "autumn", name: "Autumn Harvest", ico: "🍂" }, { k: "bloom", name: "Thank You Bouquet", ico: "🌼" }
   ];
   const GSTAT = [
     { k: "new", l: "Not invited", i: "📝" }, { k: "sent", l: "Invited", i: "📨" }, { k: "yes", l: "Coming", i: "✅" },
@@ -11725,7 +11755,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     }
     $$("#helpChips .chip.on, #ideaChips .chip.on").forEach(c => c.classList.remove("on")); $("#ideaText").value = ""; revStars = 0; $$("#revStars button").forEach(x => x.classList.remove("on"));
   });
-  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["thanks", "🌼"]];   // Christmas and New Year only (other seasons live in Naïs)
+  const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"], ["thanks", "🌼"], ["birthday", "🎂"], ["spring", "🌸"], ["easter", "🐣"], ["valentine", "💌"], ["summer", "☀️"], ["thanksgiving", "🍂"]];   // Christmas and New Year only (other seasons live in Naïs)
   let ecard = load("ecard", { d: "noel", to: "", msg: "Wishing you a season full of warmth, laughter and love.", fr: "" });
   if (!CARD_LIST.some(c => c[0] === ecard.d)) ecard.d = "noel";
   const defaultFrom = () => familyTitle(family) ? (hubMode === "company" ? "Warm wishes from everyone at " : "Love, ") + familyTitle(family) : "";

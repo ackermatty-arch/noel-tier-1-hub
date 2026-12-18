@@ -50,7 +50,19 @@ assert off != s
 # Noëma also has the Thank You card
 _cl = 'const CARD_LIST = [["noel", "✨"], ["tree", "🎄"], ["garland", "🎀"], ["mountain", "🏔️"], ["nordic", "⭐"], ["nyc", "🥂"]];'
 assert _cl in off
-off = off.replace(_cl, _cl.replace('["nyc", "🥂"]]', '["nyc", "🥂"], ["thanks", "🌼"]]'), 1)
+off = off.replace(_cl, _cl.replace('["nyc", "🥂"]]', '["nyc", "🥂"], ["thanks", "🌼"], ["birthday", "🎂"], ["spring", "🌸"], ["easter", "🐣"], ["valentine", "💌"], ["summer", "☀️"], ["thanksgiving", "🍂"]]'), 1)
+# Noëma plans all year round, so its invitations have year-round designs and office party types too
+_dl = '''{ k: "fun", name: "Fun Festive", ico: "🎉" }, { k: "ny", name: "Midnight Champagne", ico: "🥂" }
+  ];'''
+assert _dl in off
+off = off.replace(_dl, _dl.replace('''ico: "🥂" }
+  ];''', '''ico: "🥂" },
+    { k: "garden", name: "Spring Garden", ico: "🌸" }, { k: "sunny", name: "Sunny Summer", ico: "☀️" }, { k: "cake", name: "Birthday Cake", ico: "🎂" },
+    { k: "autumn", name: "Autumn Harvest", ico: "🍂" }, { k: "bloom", name: "Thank You Bouquet", ico: "🌼" }
+  ];'''), 1)
+_ev = 'const EVENTS = ["Christmas Party", "Christmas Dinner", "Cookie Exchange", "Ugly Sweater Party", "Holiday Open House", "New Year\'s Eve Party"];'
+assert _ev in off, "events"
+off = off.replace(_ev, _ev[:-2] + ', "Summer BBQ", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Staff Appreciation Day", "Work Anniversary", "Spring Social", "Easter Brunch", "Valentine\'s Treats", "Canada Day Celebration", "Halloween Party", "Thanksgiving Potluck"];', 1)
 # ✦ the Office Edition has its own name: Noëma (the Family Edition stays Noël)
 import re as _re, base64 as _b64
 _pearl = _b64.b64encode(open("office-assets/icon-office-192.png", "rb").read()).decode()
