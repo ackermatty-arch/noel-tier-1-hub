@@ -62,7 +62,7 @@ off = off.replace(_dl, _dl.replace('''ico: "🥂" }
   ];'''), 1)
 _ev = 'const EVENTS = ["Christmas Party", "Christmas Dinner", "Cookie Exchange", "Ugly Sweater Party", "Holiday Open House", "New Year\'s Eve Party"];'
 assert _ev in off, "events"
-off = off.replace(_ev, _ev[:-2] + ', "New Year Kick-off Lunch", "Random Acts of Kindness Week", "Employee Appreciation Day", "Administrative Professionals Week", "Earth Day Clean-up", "Easter or Spring Lunch", "Wellness Walk Challenge", "Pizza Party", "Summer BBQ or Picnic", "Ice Cream Social", "Learning Lunch", "Boss\'s Day", "Costume or Pumpkin Contest", "Thanksgiving Potluck", "Food or Toy Drive", "Holiday Party", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Work Anniversary"];', 1)
+off = off.replace(_ev, _ev[:-2] + ', "New Year Kick-off Lunch", "Random Acts of Kindness Week", "Employee Appreciation Day", "Administrative Professionals Week", "Earth Day Clean-up", "Easter or Spring Lunch", "Wellness Walk Challenge", "Pizza Party", "Summer BBQ or Picnic", "Ice Cream Social", "Learning Lunch", "Boss\'s Day", "Costume or Pumpkin Contest", "Thanksgiving Potluck", "Food or Toy Drive", "Holiday Party", "Team Lunch", "Birthday Party", "Retirement Party", "Welcome Party", "Farewell Party", "Work Anniversary", "Fundraising Gala", "Volunteer Appreciation", "Donor Thank-You", "GivingTuesday", "Canada Day Celebration"];', 1)
 # ✦ the Office Edition has its own name: Noëma (the Family Edition stays Noël)
 import re as _re, base64 as _b64
 _pearl = _b64.b64encode(open("office-assets/icon-office-192.png", "rb").read()).decode()
