@@ -29,7 +29,13 @@
   const offDate = (d, o) => d ? new Date(d + "T12:00").toLocaleDateString(undefined, o || { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "";
   const offTime = hm => hm ? mclock(new Date(`2026-01-01T${hm}`)) : "";
   const offTotal = () => off.costs.reduce((a, c) => a + (+c.cost || 0), 0);
-  const offActList = () => OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
+  const offActList = () => {
+    const K = (typeof OY_KITS !== "undefined") && OY_KITS[off.oyType];
+    if (!K) return OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
+    const L = K.acts.map(a => [a[0], a[1]]).concat(OFF_ACTS.filter(([k]) => OY_BASE_ACTS.includes(k)));
+    OFF_ACTS.concat(OFF_KID_ACTS).forEach(a => { if (off.acts[a[0]] && !L.some(x => x[0] === a[0])) L.push(a); });   // keep anything already chosen
+    return L.concat(off.ev.who === "family" ? OFF_KID_ACTS.filter(a => !L.some(x => x[0] === a[0])) : []);
+  };
   const offActs = () => offActList().filter(([k]) => off.acts[k]).map(([k, l]) => k === "gifts" && off.ev.giftLimit ? `${l} (${money(+off.ev.giftLimit)} limit)` : k === "teamb" && (off.tbPick || []).length ? `${l}: ${off.tbPick.join(", ")}` : l);
   const offYear = () => (off.ev.date ? +off.ev.date.slice(0, 4) : new Date().getFullYear());
 
@@ -78,7 +84,7 @@
     // 🤝 non-profit dates (shown when "Non-profit dates" is on)
     { id: "donor", np: 1, name: "Donor thank-you and impact recap", m: 1, cat: "rec", start: "10:00", end: "11:00", acts: [], hint: "Send tax receipts and one short impact story early in January.", sign: "Thank you to our donors!", chk: [[21, "Gather this year's numbers and one real story"], [14, "Write a short thank-you and impact letter"], [7, "Check donor names and addresses"], [3, "Send the tax receipts"], [0, "Send the thank-you and share the story online"]] },
     { id: "ngoday", np: 1, name: "World NGO Day", m: 2, cat: "comm", start: "12:00", end: "13:00", acts: [], hint: "February 27", sign: "Happy World NGO Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
-    { id: "womensday", np: 1, name: "International Women's Day", m: 3, cat: "cele", start: "12:00", end: "13:30", acts: ["catered"], hint: "March 8", sign: "Happy International Women's Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
+    { id: "womensday", name: "International Women's Day", m: 3, cat: "cele", start: "12:00", end: "13:30", acts: ["catered", "spotlight"], theme: "Celebrate women", hint: "March 8", sign: "Happy International Women's Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "springappeal", np: 1, name: "Spring appeal", m: 3, cat: "comm", start: "09:00", end: "17:00", acts: [], hint: "Start planning in February so it goes out in March or April.", sign: "Our spring appeal is on. Thank you!", chk: [[42, "Choose the goal and the story"], [28, "Write the letter, email and posts"], [21, "Update the donor list"], [14, "Send the appeal"], [7, "Send a friendly reminder"], [0, "Thank every donor"]] },
     { id: "volweek", np: 1, name: "Volunteer appreciation", m: 4, cat: "rec", start: "12:00", end: "13:30", acts: ["catered", "gifts"], hint: "National Volunteer Week is in April in Canada.", sign: "Thank you, volunteers!", chk: [[21, "Pick the date and book the space"], [14, "Make a list of every volunteer"], [10, "Order food and small thank-you gifts"], [7, "Send the invitation"], [0, "Say thank you, by name"]] },
     { id: "access", c: "CA", np: 1, name: "National Accessibility Week", m: 5, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "Starts the last Sunday in May.", sign: "National Accessibility Week.", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
@@ -112,6 +118,34 @@
   let oy = load("officeyear", null) || { events: [], active: "", people: [], budget: 0, gift: 0, sub: "cal", year: new Date().getFullYear(), fired: {} };
   oy.fired = oy.fired || {}; oy.people = oy.people || []; oy.year = oy.year || new Date().getFullYear();
   const saveOy = () => save("officeyear", oy);
+
+  // ============================================================
+  // 🧰 EVENT KITS: ideas, ready words and extras made for one kind of event
+  //    acts: [key, chip label, run-of-day line, checklist steps [[days before, step]]]
+  // ============================================================
+  const OY_BASE_ACTS = ["potluck", "catered", "games", "booth", "music", "charity"];
+  const OY_KITS = {
+    womensday: {
+      acts: [
+        ["panel", "🎤 Panel or lunch-and-learn", "Panel or lunch-and-learn", [[21, "Choose a topic and invite 2 or 3 speakers"], [7, "Send the speakers the questions"], [1, "Test the microphone and screen"]]],
+        ["spotlight", "🌟 Spotlight wall", "Spotlight wall: read the stories", [[14, "Ask the team to nominate women to spotlight"], [3, "Print the photos, stories and certificates"]]],
+        ["hightea", "🫖 High tea", "High tea is served", [[10, "Order tea, small sandwiches and treats"], [1, "Borrow teapots, cups and saucers"]]],
+        ["filmclub", "🎬 Film or book club", "Film or book club", [[21, "Pick the film or book"], [14, "Book the room and the screen"]]],
+        ["givingcircle", "💜 Giving circle", "Giving circle: share the total raised", [[28, "Pick a local women's charity and set a goal"], [14, "Ask a sponsor to match the gifts"], [0, "Share the total and thank everyone"]]],
+        ["wtrivia", "🎲 Trivia: inspiring women", "Trivia about inspiring women", [[7, "Write 10 trivia questions about inspiring women"], [2, "Buy small prizes"]]]
+      ],
+      posts: e => [
+        ["📱 Social media post", `Happy International Women's Day! 💜 Today we celebrate the women who lead, build and inspire our team and our community. Thank you for everything you do. #IWD #InternationalWomensDay`],
+        ["✉️ Team email", `Subject: Celebrating International Women's Day\n\nHi everyone,\n\nMarch 8 is International Women's Day, and we'd love for you to join us${e.date ? " on " + e.when : ""}${e.time ? " at " + e.time : ""}${e.venue ? " in " + e.venue : ""}.\n\nIt's a chance to celebrate the women on our team and in our community, share their stories and say thank you.\n\nPlease reply by ${e.rsvp || "the end of the week"} so we can plan.\n\nThank you,\n${e.org || "[Your name]"}`],
+        ["🎤 Speech opener", `Welcome, everyone, and thank you for being here. Today is International Women's Day. It's a day to celebrate the women who make this team what it is: the leaders, the mentors, the problem-solvers and the people who quietly make everything work. Let's take a moment to say thank you, and to share a few of their stories.`]
+      ],
+      fund: 1,
+      spot: { title: "Celebrating You", line: "In honour of International Women's Day, for", ph: "Why she inspires us" },
+      fair: ["Speakers and planners come from different teams and backgrounds", "The time works for people with caregiving duties", "The room is accessible, with an online option", "Credit is shared: name the women behind the work", "Quiet voices get a turn: invite them by name"],
+      card: "💌 In Cards, pick the 💜 Women's Day card. For the invitation, pick 💜 Violet Bloom."
+    }
+  };
+  const oyKit = () => OY_KITS[off.oyType] || null;
   const oyType = id => OY_TYPES.find(t => t.id === id) || OY_TYPES[OY_TYPES.length - 1];
   const oyCopy = o => JSON.parse(JSON.stringify(o));
   const oyPad = n => String(n).padStart(2, "0");
@@ -269,6 +303,49 @@
       <div class="card pt-card"><h3>🖨️ Print for this event</h3><p class="host-rem">A sign for the door or the table, and a sheet for people to sign up on.</p>
         <button type="button" class="btn btn-red btn-block" data-print="oysign">🪧 Event sign</button><button type="button" class="btn btn-ghost btn-block" data-print="oysheet" style="margin-top:8px">📝 Sign-up sheet</button></div>`;
   }
+  function oyKitPosts() {
+    const K = oyKit(); if (!K) return [];
+    const e = off.ev; return K.posts({ date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
+  }
+  function kitMeterHtml() {
+    const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
+    return goal ? `<div class="oy-meter" style="margin-top:8px"><i style="width:${pct}%"></i></div><p class="host-rem"><b>${money(raised)}</b> of ${money(goal)} (${pct}%)${F.match ? ` · includes the match${F.sponsor ? " from " + esc(F.sponsor) : ""}` : ""}</p>` : "";
+  }
+  function oyKitHtml() {
+    const K = oyKit(); if (!K) return "";
+    const F = off.fund || {};
+    const fair = off.fair || {}, spot = off.spot || [];
+    return `<div class="card pt-card kit"><h3>🧰 Event kit</h3><p class="host-rem">Ready words, extras and checks made for this event.</p>
+      <h4 class="kit-h">✍️ Ready-to-post words</h4>
+      ${oyKitPosts().map(([l, txt], i) => `<details class="kit-post"><summary>${l}</summary><p class="kit-txt">${esc(txt).replace(/\n/g, "<br>")}</p><button type="button" class="btn btn-ghost btn-sm" data-kitcopy="${i}">📋 Copy</button></details>`).join("")}
+      ${K.fund ? `<h4 class="kit-h">💜 Fundraiser tracker</h4><div class="off-grid">
+        <label class="off-f"><span class="meal-lab">Goal</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="goal" value="${esc(F.goal ?? "")}" placeholder="$"></label>
+        <label class="off-f"><span class="meal-lab">Raised so far</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="raised" value="${esc(F.raised ?? "")}" placeholder="$"></label>
+        <label class="off-f wide"><span class="meal-lab">Matching sponsor (optional)</span><input class="input" maxlength="60" data-kitfund="sponsor" value="${esc(F.sponsor || "")}" placeholder="e.g. Main Street Bakery"></label></div>
+        <label class="kit-chk"><input type="checkbox" data-kitfund="match" ${F.match ? "checked" : ""}> The sponsor matches every dollar</label>
+        <div id="kitMeter">${kitMeterHtml()}</div>` : ""}
+      ${K.spot ? `<h4 class="kit-h">🌟 Spotlight</h4><p class="host-rem">Add the people you want to celebrate. Print a certificate for each one.</p>
+        ${spot.map(p => `<div class="off-cost"><div><b>${esc(p.name)}</b>${p.why ? `<small>${esc(p.why)}</small>` : ""}</div><span></span><button type="button" class="icon-btn" data-spotdel="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></div>`).join("")}
+        <form class="org-ev-form" id="kitSpotForm" autocomplete="off"><div class="org-addr-row"><input class="input" name="name" placeholder="Name" maxlength="40"><input class="input" name="why" placeholder="${esc(K.spot.ph)}" maxlength="90"></div><button class="btn btn-ghost btn-block" type="submit">＋ Add</button></form>
+        ${spot.length ? `<button type="button" class="btn btn-red btn-block" data-print="oycert" style="margin-top:8px">🖨️ Print the certificates</button>` : ""}` : ""}
+      ${K.fair ? `<h4 class="kit-h">⚖️ Fairness check</h4><div class="kit-fair">${K.fair.map((f, i) => `<button type="button" class="chip${fair[i] ? " on" : ""}" data-kitfair="${i}">${fair[i] ? "✓ " : ""}${esc(f)}</button>`).join("")}</div>` : ""}
+      ${K.card ? `<h4 class="kit-h">💌 Cards & invitations</h4><p class="host-rem">${K.card}</p>` : ""}</div>`;
+  }
+  $("#view-office").addEventListener("input", e => {
+    const k = e.target.dataset && e.target.dataset.kitfund; if (!k || k === "match") return;
+    off.fund = off.fund || {}; off.fund[k] = e.target.value; saveOff();
+    const m = document.getElementById("kitMeter"); if (m) m.innerHTML = kitMeterHtml();
+  });
+  $("#view-office").addEventListener("change", e => {
+    const k = e.target.dataset && e.target.dataset.kitfund; if (!k) return;
+    off.fund = off.fund || {}; off.fund[k] = k === "match" ? (e.target.checked ? 1 : 0) : e.target.value; saveOff();
+    const m = document.getElementById("kitMeter"); if (m) m.innerHTML = kitMeterHtml();
+  });
+  $("#view-office").addEventListener("submit", e => {
+    if (e.target.id !== "kitSpotForm") return; e.preventDefault();
+    const f = e.target, n = f.name.value.trim(); if (!n) { toast("✏️ Add a name first"); return; }
+    off.spot = off.spot || []; off.spot.push({ id: uid(), name: n, why: f.why.value.trim() }); saveOff(); renderOffice(); toast("🌟 Added");
+  });
   function oyDoc(key) {
     const e = off.ev, T = oyType(off.oyType || "holiday");
     const base = `.oy{font-family:Georgia,serif;color:#222} .oy h1{color:#1E3A2F;margin:0} .oy small{font:9pt sans-serif;color:#8a6d3b;letter-spacing:.08em;text-transform:uppercase}`;
@@ -281,6 +358,11 @@
       const rows = Array.from({ length: 18 }, () => `<tr><td></td><td></td></tr>`).join("");
       return { noBrand: 1, title: "Sign-up sheet", margin: 0.6, file: "Sign-Up-Sheet", css: base + ` .oy h1{font-size:24pt} .oy table{width:100%;border-collapse:collapse;margin-top:6mm} .oy th{text-align:left;font:600 9pt sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6d3b;border-bottom:2px solid #B8935A;padding:4px} .oy td{height:11mm;border-bottom:1px solid #ccc} .oy td:first-child{width:50%}`,
         html: `<div class="oy"><h1>${esc(e.name || T.name)}</h1><p>${[e.date ? offDate(e.date) : "", e.start ? offTime(e.start) : "", e.venue].filter(Boolean).map(esc).join(" · ")}</p><table><tr><th>Name</th><th>Bringing or notes</th></tr>${rows}</table></div>` };
+    }
+    if (key === "oycert") {
+      const K = oyKit(), S = (K && K.spot) || { title: "Certificate", line: "With thanks to" }, L = off.spot || []; if (!L.length) return { error: "Add someone to the spotlight first" };
+      return { noBrand: 1, title: "Certificates", margin: 0.5, file: "Certificates", css: base + ` .ct{border:3px double #6b3fa0;padding:16mm 12mm;text-align:center;height:230mm;box-sizing:border-box;page-break-after:always;display:flex;flex-direction:column;justify-content:center} .ct:last-child{page-break-after:auto} .oy.ct h1{font-size:34pt !important;letter-spacing:0 !important;line-height:1.15 !important;color:#5B2A86 !important;font-weight:400 !important;margin:6mm 0 !important;font-family:'Great Vibes',Georgia,serif !important;border:0 !important} .oy.ct{border-color:#6b3fa0 !important} .ct .nm{font-size:30pt;margin:8mm 0 4mm;border-bottom:1px solid #c9a24a;display:inline-block;padding:0 10mm 2mm} .ct p{font-size:14pt;line-height:1.5;margin:3mm 0} .ct .why{font-style:italic;color:#444}`,
+        html: L.map(p => `<div class="oy ct"><small>${esc(off.ev.name || "")}</small><h1>${esc(S.title)}</h1><p>${esc(S.line)}</p><div><span class="nm">${esc(p.name)}</span></div>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}<p style="margin-top:12mm">${esc((typeof familyTitle === "function" && typeof family !== "undefined" ? familyTitle(family) : "") || "")}${off.ev.date ? " · " + esc(offDate(off.ev.date)) : ""}</p></div>`).join("") };
     }
     const [, pid, kind] = key.split(":"), p = oy.people.find(x => x.id === pid); if (!p) return { error: "That person is no longer on your team list" };
     const m = oyMilestones(366).find(x => x.p.id === pid && x.kind === kind), line = kind === "bday" ? "Happy Birthday" : m && m.n ? `Congratulations on ${m.n} ${m.n === 1 ? "year" : "years"}` : "Thank you";
@@ -416,6 +498,7 @@
       ${offAlcCardHtml()}
       <div class="card pt-card"><h3>✨ What's planned</h3><div class="apps-filters">${offActList().map(([k, l]) => `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
         ${off.acts.gifts ? `<div class="off-grid" style="margin-top:8px">${fld("giftLimit", "Gift exchange limit", "number", "$")}</div>` : ""}</div>
+      ${oyKitHtml()}
       <div class="card pt-card"><h3>💵 Costs & vendors</h3>
         ${off.costs.map(c => `<div class="off-cost" data-oc="${c.id}"><div><b>${esc(c.type)}</b>${c.name ? ` · ${esc(c.name)}` : ""}${c.contact ? `<small>📞 ${esc(c.contact)}</small>` : ""}${offOrderHtml(c)}</div><span>${money(+c.cost || 0)}</span><button type="button" class="icon-btn" data-ocdel aria-label="Remove">✕</button>
           <div class="oc-pay">${+c.paid > 0 ? `<span>✦ ${money(+c.paid)} paid, in your Budget</span><button type="button" class="of-lnk" data-ocunpay>Remove from Budget</button>` : `<input class="input oc-amt" inputmode="decimal" placeholder="Paid? Type the real cost" aria-label="Actual cost paid"><button type="button" class="of-lnk" data-ocpay>Add to Budget</button>`}</div></div>`).join("") || `<p class="host-rem">Add the venue, caterer, drinks, prizes… Vendors' names and numbers are kept for next year too.</p>`}
@@ -631,6 +714,7 @@
     if (off.acts.booth) add(S + 15, "Photo booth opens");
     let t = S + 20;
     if (F) { add(t, "Food is served"); t += 40; }
+    (oyKit() ? oyKit().acts : []).forEach(a => { if (off.acts[a[0]] && t < E - 30) { add(t, a[2]); t += 25; } });
     [["games", "Games and icebreakers"], ["teamb", "Team-building activity"], ["sweater", "Ugly sweater contest and voting"], ["gifts", "Gift exchange"], ["elephant", "White elephant gift swap"], ["awards", "Silly Office Awards"], ["charity", "Charity drive update and thank-you"]].forEach(([k, l]) => { if (off.acts[k] && t < E - 30) { add(t, l); t += 30; } });
     if (off.acts.santa) { const sv = off.santa || {}, label = "Santa visit and photos" + (sv.who ? ` (${sv.who})` : ""); if (sv.time) { const [a, b] = sv.time.split(":").map(Number); add(a * 60 + b, label); } else if (t < E - 30) { add(t, label); t += 30; } }
     add(E - 20, "Thank everyone, group photo and leftovers");
@@ -909,7 +993,15 @@
       if (k === "partners" && !off.ev.dress) off.ev.dress = "Cocktail";
       document.body.classList.toggle("co-kids", k === "family"); saveOff(); renderOffice(); window.scrollTo({ top: 0 }); return;
     }
-    const ac = t.closest("[data-ofact]"); if (ac) { off.acts[ac.dataset.ofact] = off.acts[ac.dataset.ofact] ? 0 : 1; saveOff(); renderOffice(); return; }
+    const ac = t.closest("[data-ofact]"); if (ac) {
+      const k = ac.dataset.ofact; off.acts[k] = off.acts[k] ? 0 : 1;
+      const ka = oyKit() && oyKit().acts.find(a => a[0] === k);
+      if (ka && ka[3]) { const L = offChk(); if (off.acts[k]) { ka[3].forEach(([d, s2]) => { if (!L.some(x => x.t === s2)) L.push({ id: uid(), d, t: s2, done: 0, src: k }); }); L.sort((a, b) => b.d - a.d); toast("✅ Added to your checklist"); } else { for (let i = L.length - 1; i >= 0; i--) if (L[i].src === k && !L[i].done) L.splice(i, 1); } }
+      saveOff(); renderOffice(); return;
+    }
+    const kc = t.closest("[data-kitcopy]"); if (kc) { const P = oyKitPosts()[+kc.dataset.kitcopy]; if (P) { try { await navigator.clipboard.writeText(P[1]); toast("📋 Copied"); } catch (er) { toast("Couldn't copy. Press and hold the text to copy it."); } } return; }
+    const kf = t.closest("[data-kitfair]"); if (kf) { off.fair = off.fair || {}; off.fair[kf.dataset.kitfair] = off.fair[kf.dataset.kitfair] ? 0 : 1; saveOff(); renderOffice(); return; }
+    const kd = t.closest("[data-spotdel]"); if (kd) { off.spot = (off.spot || []).filter(x => x.id !== kd.dataset.spotdel); saveOff(); renderOffice(); return; }
     const od = t.closest("[data-ocdone]"); if (od) { const c = off.costs.find(x => x.id === od.dataset.ocdone); if (c) { c.ordered = !c.ordered; saveOff(); renderOffice(); renderCoDash(); } return; }
     const td = t.closest("[data-tmdel]"); if (td) { off.team = (off.team || []).filter(m => m.id !== td.closest("[data-tm]").dataset.tm); saveOff(); renderOffice(); return; }
     const pay = t.closest("[data-ocpay]"); if (pay) { const row = pay.closest("[data-oc]"), c = off.costs.find(x => x.id === row.dataset.oc), v = parseFloat(String(row.querySelector(".oc-amt").value).replace(/[^0-9.]/g, "")); if (!c) return; if (!isFinite(v) || v <= 0) { toast("💵 Type what you actually paid"); return; } c.paid = Math.round(v * 100) / 100; c.paidOn = c.paidOn || budToday(); saveOff(); renderOffice(); toast(`💵 ${money(c.paid)} added to your Budget`); return; }

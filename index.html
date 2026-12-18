@@ -688,6 +688,14 @@ input.bs-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%!import
 .inv .flip:focus-visible { outline: 3px solid #d4a537; outline-offset: 6px; border-radius: 20px; }
 .inv .flip-inner { position: relative; width: 100%; aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.3,.9,.3,1); }
 .inv .flip.open .flip-inner { transform: rotateY(180deg); }
+.kit .kit-h { margin: 16px 0 6px; font-size: .95rem; letter-spacing: .04em; }
+.kit .kit-post { border: 1px solid rgba(201,162,74,.45); border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+.kit .kit-post summary { cursor: pointer; font-weight: 600; }
+.kit .kit-txt { white-space: normal; font-family: Georgia, 'Times New Roman', serif; text-transform: none; font-variant: normal; letter-spacing: 0; font-size: 1rem; line-height: 1.55; margin: 8px 0; color: #222; }
+.kit .off-cost small, .kit #kitMeter p { text-transform: none; font-variant: normal; font-family: Georgia, serif; letter-spacing: 0; }
+.kit .kit-fair { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.kit .kit-fair .chip { text-align: left; white-space: normal; }
+.kit .kit-chk { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: .9rem; }
 .inv .face.cv { padding: 0 !important; background: #fff; }
 .inv .face.cv .cv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .inv .face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -4223,7 +4231,7 @@ const INVITE = (() => {
   //   { t: "c", d: design, to: recipient, msg: message, fr: sign-off }
   // ✏️ Music is fixed per design:
   const CARD_MUSIC = { noel: "holynight", tree: "wish", garland: "christmas", mountain: "holynight", nordic: "wish", nyc: "newyear" };
-  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear", garden: "spring", sunny: "summer", cake: "birthday", autumn: "thanksgiving", bloom: "thanks", maple: "summer", stars: "summer", spooky: "thanksgiving" };
+  const INVITE_MUSIC_BY_DESIGN = { gold: "holynight", pine: "christmas", fun: "wish", ny: "newyear", garden: "spring", sunny: "summer", cake: "birthday", autumn: "thanksgiving", bloom: "thanks", violet: "spring", maple: "summer", stars: "summer", spooky: "thanksgiving" };
 
   const bz = (t, p0, p1, p2, p3) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]); };
   const fourStar = (cx, cy, L, s, fill) => `<path d="M${cx} ${cy - L} C${cx + 1} ${cy - s} ${cx + s} ${cy - 1} ${cx + L} ${cy} C${cx + s} ${cy + 1} ${cx + 1} ${cy + s} ${cx} ${cy + L} C${cx - 1} ${cy + s} ${cx - s} ${cy + 1} ${cx - L} ${cy} C${cx - s} ${cy - 1} ${cx - 1} ${cy - s} ${cx} ${cy - L}Z" fill="${fill}"/>`;
@@ -4355,13 +4363,13 @@ const INVITE = (() => {
     thanksgiving: { name: "Autumn Thanks", front: occFront(artThanks, "0 0 200 200", "Happy Thanksgiving", "Grateful for you") },
     birthday: { name: "Birthday Cake", front: occFront(artBirthday, "0 0 200 200", "Happy Birthday", "Make a wish") },
     thanks: { name: "Thank You", front: occFront(artThanksYou, "0 0 200 200", "Thank You", "With gratitude") },
-    canada: { name: "Canada Day", front: () => "" }, usa: { name: "Fourth of July", front: () => "" },
+    iwd: { name: "Women's Day", front: () => "" }, canada: { name: "Canada Day", front: () => "" }, usa: { name: "Fourth of July", front: () => "" },
     poppy: { name: "Poppies", front: () => "" }, halloween: { name: "Halloween", front: () => "" }
   });
-  Object.assign(CARD_MUSIC, { canada: "summer", usa: "summer", poppy: "thanks", halloween: "thanksgiving", spring: "spring", easter: "easter", valentine: "valentine", summer: "summer", thanksgiving: "thanksgiving", birthday: "birthday", thanks: "thanks" });
+  Object.assign(CARD_MUSIC, { iwd: "spring", canada: "summer", usa: "summer", poppy: "thanks", halloween: "thanksgiving", spring: "spring", easter: "easter", valentine: "valentine", summer: "summer", thanksgiving: "thanksgiving", birthday: "birthday", thanks: "thanks" });
   const CARD_INFO = { nyc: { kick: "HAPPY NEW YEAR", file: "New-Year-Card", title: "A New Year's card", emoji: "🥂" }, spring: { kick: "HAPPY SPRING", file: "Spring-Card", title: "A spring card", emoji: "🌸" }, easter: { kick: "HAPPY EASTER", file: "Easter-Card", title: "An Easter card", emoji: "🐣" },
     valentine: { kick: "HAPPY VALENTINE'S DAY", file: "Valentine-Card", title: "A Valentine's card", emoji: "💌" }, summer: { kick: "HAPPY SUMMER", file: "Summer-Card", title: "A summer card", emoji: "☀️" }, thanksgiving: { kick: "HAPPY THANKSGIVING", file: "Thanksgiving-Card", title: "A Thanksgiving card", emoji: "🍂" },
-    birthday: { kick: "HAPPY BIRTHDAY", file: "Birthday-Card", title: "A birthday card", emoji: "🎂" }, canada: { kick: "HAPPY CANADA DAY", file: "Canada-Day-Card", title: "A Canada Day card", emoji: "🍁" }, usa: { kick: "HAPPY FOURTH OF JULY", file: "Fourth-of-July-Card", title: "A Fourth of July card", emoji: "🇺🇸" }, poppy: { kick: "WE REMEMBER", file: "Remembrance-Card", title: "A remembrance card", emoji: "🌺" }, halloween: { kick: "HAPPY HALLOWEEN", file: "Halloween-Card", title: "A Halloween card", emoji: "🎃" }, thanks: { kick: "THANK YOU", file: "Thank-You-Card", title: "A thank-you card", emoji: "🌼" } };
+    birthday: { kick: "HAPPY BIRTHDAY", file: "Birthday-Card", title: "A birthday card", emoji: "🎂" }, iwd: { kick: "HAPPY WOMEN'S DAY", file: "Womens-Day-Card", title: "A Women's Day card", emoji: "💜" }, canada: { kick: "HAPPY CANADA DAY", file: "Canada-Day-Card", title: "A Canada Day card", emoji: "🍁" }, usa: { kick: "HAPPY FOURTH OF JULY", file: "Fourth-of-July-Card", title: "A Fourth of July card", emoji: "🇺🇸" }, poppy: { kick: "WE REMEMBER", file: "Remembrance-Card", title: "A remembrance card", emoji: "🌺" }, halloween: { kick: "HAPPY HALLOWEEN", file: "Halloween-Card", title: "A Halloween card", emoji: "🎃" }, thanks: { kick: "THANK YOU", file: "Thank-You-Card", title: "A thank-you card", emoji: "🌼" } };
   const cardInfo = d => CARD_INFO[d.d] || { kick: "A CARD FOR YOU", file: "Christmas-Card", title: "A Christmas card", emoji: "🎄" };
   const cardEmoji = d => cardInfo(d).emoji;
   function cardInside(d) {
@@ -4373,7 +4381,7 @@ const INVITE = (() => {
     </div>`;
   }
   // designs drawn only on the canvas: the preview shows the same pictures that get sent
-  const CANVAS_ONLY = ["canada", "usa", "poppy", "halloween", "garden", "sunny", "cake", "autumn", "bloom", "maple", "stars", "spooky"];
+  const CANVAS_ONLY = ["iwd", "violet", "canada", "usa", "poppy", "halloween", "garden", "sunny", "cake", "autumn", "bloom", "maple", "stars", "spooky"];
   function canvasFlip(d, label, opts) {
     const w = flipCard("cv", `<img class="cv-img" alt="">`, "cv", `<img class="cv-img" alt="">`, label, opts, d), im = w.querySelectorAll(".cv-img");
     if (window.NoelCanvas) window.NoelCanvas.faces(d).then(f => { im[0].src = f.front.toDataURL("image/jpeg", .9); im[1].src = f.inside.toDataURL("image/jpeg", .9); }).catch(() => {});
@@ -4726,6 +4734,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     summer:   { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#FFF3CF"); g.addColorStop(1, "#FFE2A0"); return g; }, ink: "#7A4A10", acc: "#D9701A" },
     thanksgiving: { bg: () => "#3B2616", ink: "#ECD9B0", acc: "#E8A24A", frame: "rgba(232,162,74,.55)" },
     birthday: { bg: () => "#FFF7EE", ink: "#6B4A52", acc: "#D6456F" },
+    iwd:      { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5B2A86"); g.addColorStop(1, "#2A1240"); return g; }, ink: "#F3E9FF", acc: "#E3C27B", frame: "rgba(227,194,123,.55)" },
     canada:   { bg: () => "#FFFFFF", ink: "#7A1A20", acc: "#D6232F", frame: "rgba(214,35,47,.55)" },
     usa:      { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22366B"); g.addColorStop(1, "#111D3F"); return g; }, ink: "#FFFFFF", acc: "#F2C6C9", frame: "rgba(255,255,255,.45)" },
     poppy:    { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2A2A2A"); g.addColorStop(1, "#050505"); return g; }, ink: "#FFFFFF", acc: "#E0343F", frame: "rgba(224,52,63,.45)" },
@@ -4742,6 +4751,7 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     cake:   { bg: () => "#FFF7EE", ink: "#6B4A52", big: "#5A3842", acc: "#D6456F", art: "birthday", frame: "rgba(214,69,111,.4)" },
     autumn: { bg: () => "#3B2616", ink: "#ECD9B0", big: "#FFF1D6", acc: "#E8A24A", art: "autumn", frame: "rgba(232,162,74,.55)" },
     bloom:  { bg: () => "#EEF3E9", ink: "#3F6B4A", big: "#2F5A3A", acc: "#B08A2E", art: "thanks", frame: "rgba(176,138,46,.5)" },
+    violet: { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5B2A86"); g.addColorStop(1, "#2A1240"); return g; }, ink: "#F3E9FF", big: "#FFFFFF", acc: "#E3C27B", art: "iwd", frame: "rgba(227,194,123,.55)" },
     maple:  { bg: () => "#FFFFFF", ink: "#7A1A20", big: "#5A1016", acc: "#D6232F", art: "canada", frame: "rgba(214,35,47,.55)" },
     stars:  { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22366B"); g.addColorStop(1, "#111D3F"); return g; }, ink: "#FFFFFF", big: "#FFFFFF", acc: "#F2C6C9", art: "usa", frame: "rgba(255,255,255,.45)" },
     spooky: { bg: ctx => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2B1A3F"); g.addColorStop(1, "#120A1C"); return g; }, ink: "#F3E6FF", big: "#FFFFFF", acc: "#F29A3A", art: "halloween", frame: "rgba(242,154,58,.45)" }
@@ -4791,10 +4801,18 @@ window.addEventListener("unhandledrejection", function (e) { window.noelCrash(e.
     poppy(ctx, x, y, z) { poppyShape(ctx, x + z / 2, y + z * .5, z * .34, .1); [[.16, .2, .12], [.84, .24, .1], [.2, .82, .1], [.82, .8, .12]].forEach(([a, b, c], k) => poppyShape(ctx, x + a * z, y + b * z, z * c, k)); },
     halloween(ctx, x, y, z) { pumpkinShape(ctx, x + z * .5, y + z * .62, z * .4); pumpkinShape(ctx, x + z * .2, y + z * .78, z * .2); pumpkinShape(ctx, x + z * .8, y + z * .78, z * .22); batShape(ctx, x + z * .25, y + z * .2, z * .22); batShape(ctx, x + z * .72, y + z * .12, z * .16); batShape(ctx, x + z * .86, y + z * .34, z * .12); }
   };
+  DRAWN.iwd = (ctx, x, y, z) => {
+    const cx = x + z / 2, cy = y + z / 2, R = z * .36;
+    [-1, 1].forEach(side => { for (let k = 0; k < 11; k++) { const a = Math.PI / 2 + side * (0.35 + k * 0.22), px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R; ctx.save(); ctx.translate(px, py); ctx.rotate(a + side * 1.25); ctx.fillStyle = k % 2 ? "#E3C27B" : "#C9A24A"; ctx.beginPath(); ctx.ellipse(0, 0, z * .028, z * .07, 0, 0, 7); ctx.fill(); ctx.restore(); } });
+    const flower = (fx, fy, s, col) => { ctx.fillStyle = col; for (let k = 0; k < 6; k++) { ctx.save(); ctx.translate(fx, fy); ctx.rotate(k * Math.PI / 3); ctx.beginPath(); ctx.ellipse(0, -s * .5, s * .28, s * .5, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = "#F2D16A"; ctx.beginPath(); ctx.arc(fx, fy, s * .22, 0, 7); ctx.fill(); };
+    flower(cx, cy + R * .98, z * .09, "#C9A7F0"); flower(cx - z * .1, cy + R * .9, z * .06, "#FFFFFF"); flower(cx + z * .1, cy + R * .9, z * .06, "#FFFFFF");
+    ctx.fillStyle = "#F3E9FF"; ctx.font = `400 ${Math.round(z * .32)}px 'Great Vibes', cursive`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("8", cx, cy - z * .02);
+    ctx.font = `400 ${Math.round(z * .05)}px 'Josefin Sans', sans-serif`; ctx.fillStyle = "#E3C27B"; ctx.fillText("M A R C H", cx, cy + z * .17);
+  };
   const PIC = (ctx, key, z) => ({ h: z, draw(y) { DRAWN[key](ctx, CX - z / 2, y, z); } });
   // the year-round cards: [picture, big words, small words]
   const SEASON = {
-    canada: ["canada", "Happy Canada Day", "RED, WHITE AND PROUD"], usa: ["usa", "Happy Fourth of July", "RED, WHITE AND BLUE"],
+    iwd: ["iwd", "Happy Women's Day", "CELEBRATING WOMEN EVERYWHERE"], canada: ["canada", "Happy Canada Day", "RED, WHITE AND PROUD"], usa: ["usa", "Happy Fourth of July", "RED, WHITE AND BLUE"],
     poppy: ["poppy", "We Remember", "HONOURING ALL WHO SERVED"], halloween: ["halloween", "Happy Halloween", "TRICKS, TREATS AND FUN"],
     thanks: ["thanks", "Thank You", "WITH GRATITUDE"], spring: ["spring", "Happy Spring", "FRESH STARTS AND BLOOMING DAYS"],
     easter: ["easter", "Happy Easter", "HOPE, JOY AND NEW BEGINNINGS"], valentine: ["valentine", "Happy Valentine's", "WARM WISHES TO YOU"],
@@ -11854,6 +11872,7 @@ const TASK_TAGS = {"w2-4b":["h","Menu"],"f0-6":["h","Menu"],"os-4":["h","Plan"],
     summer: [["☀️ Sunny", "Happy Summer! Wishing you long sunny days and relaxing evenings."], ["🍉 Enjoy", "Enjoy the sunshine, the barbecues and every moment of the summer."], ["🌊 Good company", "Happy summer! Hope your days are filled with sunshine and good company."], ["🏢 Team", "Happy Summer to a wonderful team! Enjoy your time off and come back refreshed."]],
     thanksgiving: [["🍂 Family", "Wishing you a Thanksgiving full of good food, laughter and the people you love."], ["🙏 Grateful", "Thank you for being part of my life. Happy Thanksgiving!"], ["🥧 Whole family", "We are so grateful for you. Happy Thanksgiving to you and your family."], ["🏢 Team", "Happy Thanksgiving! Thank you for all your hard work. We are grateful for this team."]],
     birthday: [["🎂 Cake", "Happy Birthday! Wishing you a day filled with cake, laughter and everything you love."], ["🎉 New year", "Happy Birthday! May this year bring you everything you hoped for."], ["🤗 Friend", "Happy Birthday to a wonderful friend. Thanks for all the good times."], ["🏢 Team", "Happy Birthday! The whole team is thinking of you today. Enjoy your day!"]],
+    iwd: [["💜 Thank you", "Happy International Women's Day! Thank you for everything you bring to our team."], ["🌟 Inspiring", "Celebrating you today and every day. You inspire us."], ["🤝 Team", "To the amazing women on our team: thank you for leading, building and lifting others up."]],
     canada: [["🍁 Proud", "Happy Canada Day! Wishing you a sunny day with the people you love."], ["🎆 Fireworks", "Enjoy the fireworks and the long summer day. Happy Canada Day!"], ["🤝 Team", "Happy Canada Day to a wonderful team. Enjoy the long weekend!"]],
     usa: [["🎆 Sparkling", "Happy Fourth of July! Wishing you a sparkling day with the people you love."], ["🍔 Cookout", "Hope your grill is hot and your evening is full of fireworks."], ["🤝 Team", "Happy Fourth of July to a wonderful team. Enjoy the holiday!"]],
     poppy: [["🌺 Lest we forget", "Lest we forget. Thank you to all who served."], ["🎖️ Thank you", "Thank you for your service. We are so grateful."], ["🕊️ Remembering", "Remembering with gratitude today and always."]],
@@ -16026,7 +16045,13 @@ const PC_DESIGNS = [
   const offDate = (d, o) => d ? new Date(d + "T12:00").toLocaleDateString(undefined, o || { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "";
   const offTime = hm => hm ? mclock(new Date(`2026-01-01T${hm}`)) : "";
   const offTotal = () => off.costs.reduce((a, c) => a + (+c.cost || 0), 0);
-  const offActList = () => OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
+  const offActList = () => {
+    const K = (typeof OY_KITS !== "undefined") && OY_KITS[off.oyType];
+    if (!K) return OFF_ACTS.concat(off.ev.who === "family" ? OFF_KID_ACTS : []);
+    const L = K.acts.map(a => [a[0], a[1]]).concat(OFF_ACTS.filter(([k]) => OY_BASE_ACTS.includes(k)));
+    OFF_ACTS.concat(OFF_KID_ACTS).forEach(a => { if (off.acts[a[0]] && !L.some(x => x[0] === a[0])) L.push(a); });   // keep anything already chosen
+    return L.concat(off.ev.who === "family" ? OFF_KID_ACTS.filter(a => !L.some(x => x[0] === a[0])) : []);
+  };
   const offActs = () => offActList().filter(([k]) => off.acts[k]).map(([k, l]) => k === "gifts" && off.ev.giftLimit ? `${l} (${money(+off.ev.giftLimit)} limit)` : k === "teamb" && (off.tbPick || []).length ? `${l}: ${off.tbPick.join(", ")}` : l);
   const offYear = () => (off.ev.date ? +off.ev.date.slice(0, 4) : new Date().getFullYear());
 
@@ -16075,7 +16100,7 @@ const PC_DESIGNS = [
     // 🤝 non-profit dates (shown when "Non-profit dates" is on)
     { id: "donor", np: 1, name: "Donor thank-you and impact recap", m: 1, cat: "rec", start: "10:00", end: "11:00", acts: [], hint: "Send tax receipts and one short impact story early in January.", sign: "Thank you to our donors!", chk: [[21, "Gather this year's numbers and one real story"], [14, "Write a short thank-you and impact letter"], [7, "Check donor names and addresses"], [3, "Send the tax receipts"], [0, "Send the thank-you and share the story online"]] },
     { id: "ngoday", np: 1, name: "World NGO Day", m: 2, cat: "comm", start: "12:00", end: "13:00", acts: [], hint: "February 27", sign: "Happy World NGO Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
-    { id: "womensday", np: 1, name: "International Women's Day", m: 3, cat: "cele", start: "12:00", end: "13:30", acts: ["catered"], hint: "March 8", sign: "Happy International Women's Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
+    { id: "womensday", name: "International Women's Day", m: 3, cat: "cele", start: "12:00", end: "13:30", acts: ["catered", "spotlight"], theme: "Celebrate women", hint: "March 8", sign: "Happy International Women's Day!", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
     { id: "springappeal", np: 1, name: "Spring appeal", m: 3, cat: "comm", start: "09:00", end: "17:00", acts: [], hint: "Start planning in February so it goes out in March or April.", sign: "Our spring appeal is on. Thank you!", chk: [[42, "Choose the goal and the story"], [28, "Write the letter, email and posts"], [21, "Update the donor list"], [14, "Send the appeal"], [7, "Send a friendly reminder"], [0, "Thank every donor"]] },
     { id: "volweek", np: 1, name: "Volunteer appreciation", m: 4, cat: "rec", start: "12:00", end: "13:30", acts: ["catered", "gifts"], hint: "National Volunteer Week is in April in Canada.", sign: "Thank you, volunteers!", chk: [[21, "Pick the date and book the space"], [14, "Make a list of every volunteer"], [10, "Order food and small thank-you gifts"], [7, "Send the invitation"], [0, "Say thank you, by name"]] },
     { id: "access", c: "CA", np: 1, name: "National Accessibility Week", m: 5, cat: "learn", start: "12:00", end: "13:00", acts: [], hint: "Starts the last Sunday in May.", sign: "National Accessibility Week.", chk: [[21, "Pick the date and who will lead it"], [14, "Plan what you will share, post or send"], [7, "Tell the team and invite supporters"], [0, "Share it and thank everyone who took part"]] },
@@ -16109,6 +16134,34 @@ const PC_DESIGNS = [
   let oy = load("officeyear", null) || { events: [], active: "", people: [], budget: 0, gift: 0, sub: "cal", year: new Date().getFullYear(), fired: {} };
   oy.fired = oy.fired || {}; oy.people = oy.people || []; oy.year = oy.year || new Date().getFullYear();
   const saveOy = () => save("officeyear", oy);
+
+  // ============================================================
+  // 🧰 EVENT KITS: ideas, ready words and extras made for one kind of event
+  //    acts: [key, chip label, run-of-day line, checklist steps [[days before, step]]]
+  // ============================================================
+  const OY_BASE_ACTS = ["potluck", "catered", "games", "booth", "music", "charity"];
+  const OY_KITS = {
+    womensday: {
+      acts: [
+        ["panel", "🎤 Panel or lunch-and-learn", "Panel or lunch-and-learn", [[21, "Choose a topic and invite 2 or 3 speakers"], [7, "Send the speakers the questions"], [1, "Test the microphone and screen"]]],
+        ["spotlight", "🌟 Spotlight wall", "Spotlight wall: read the stories", [[14, "Ask the team to nominate women to spotlight"], [3, "Print the photos, stories and certificates"]]],
+        ["hightea", "🫖 High tea", "High tea is served", [[10, "Order tea, small sandwiches and treats"], [1, "Borrow teapots, cups and saucers"]]],
+        ["filmclub", "🎬 Film or book club", "Film or book club", [[21, "Pick the film or book"], [14, "Book the room and the screen"]]],
+        ["givingcircle", "💜 Giving circle", "Giving circle: share the total raised", [[28, "Pick a local women's charity and set a goal"], [14, "Ask a sponsor to match the gifts"], [0, "Share the total and thank everyone"]]],
+        ["wtrivia", "🎲 Trivia: inspiring women", "Trivia about inspiring women", [[7, "Write 10 trivia questions about inspiring women"], [2, "Buy small prizes"]]]
+      ],
+      posts: e => [
+        ["📱 Social media post", `Happy International Women's Day! 💜 Today we celebrate the women who lead, build and inspire our team and our community. Thank you for everything you do. #IWD #InternationalWomensDay`],
+        ["✉️ Team email", `Subject: Celebrating International Women's Day\n\nHi everyone,\n\nMarch 8 is International Women's Day, and we'd love for you to join us${e.date ? " on " + e.when : ""}${e.time ? " at " + e.time : ""}${e.venue ? " in " + e.venue : ""}.\n\nIt's a chance to celebrate the women on our team and in our community, share their stories and say thank you.\n\nPlease reply by ${e.rsvp || "the end of the week"} so we can plan.\n\nThank you,\n${e.org || "[Your name]"}`],
+        ["🎤 Speech opener", `Welcome, everyone, and thank you for being here. Today is International Women's Day. It's a day to celebrate the women who make this team what it is: the leaders, the mentors, the problem-solvers and the people who quietly make everything work. Let's take a moment to say thank you, and to share a few of their stories.`]
+      ],
+      fund: 1,
+      spot: { title: "Celebrating You", line: "In honour of International Women's Day, for", ph: "Why she inspires us" },
+      fair: ["Speakers and planners come from different teams and backgrounds", "The time works for people with caregiving duties", "The room is accessible, with an online option", "Credit is shared: name the women behind the work", "Quiet voices get a turn: invite them by name"],
+      card: "💌 In Cards, pick the 💜 Women's Day card. For the invitation, pick 💜 Violet Bloom."
+    }
+  };
+  const oyKit = () => OY_KITS[off.oyType] || null;
   const oyType = id => OY_TYPES.find(t => t.id === id) || OY_TYPES[OY_TYPES.length - 1];
   const oyCopy = o => JSON.parse(JSON.stringify(o));
   const oyPad = n => String(n).padStart(2, "0");
@@ -16266,6 +16319,49 @@ const PC_DESIGNS = [
       <div class="card pt-card"><h3>🖨️ Print for this event</h3><p class="host-rem">A sign for the door or the table, and a sheet for people to sign up on.</p>
         <button type="button" class="btn btn-red btn-block" data-print="oysign">🪧 Event sign</button><button type="button" class="btn btn-ghost btn-block" data-print="oysheet" style="margin-top:8px">📝 Sign-up sheet</button></div>`;
   }
+  function oyKitPosts() {
+    const K = oyKit(); if (!K) return [];
+    const e = off.ev; return K.posts({ date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
+  }
+  function kitMeterHtml() {
+    const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
+    return goal ? `<div class="oy-meter" style="margin-top:8px"><i style="width:${pct}%"></i></div><p class="host-rem"><b>${money(raised)}</b> of ${money(goal)} (${pct}%)${F.match ? ` · includes the match${F.sponsor ? " from " + esc(F.sponsor) : ""}` : ""}</p>` : "";
+  }
+  function oyKitHtml() {
+    const K = oyKit(); if (!K) return "";
+    const F = off.fund || {};
+    const fair = off.fair || {}, spot = off.spot || [];
+    return `<div class="card pt-card kit"><h3>🧰 Event kit</h3><p class="host-rem">Ready words, extras and checks made for this event.</p>
+      <h4 class="kit-h">✍️ Ready-to-post words</h4>
+      ${oyKitPosts().map(([l, txt], i) => `<details class="kit-post"><summary>${l}</summary><p class="kit-txt">${esc(txt).replace(/\n/g, "<br>")}</p><button type="button" class="btn btn-ghost btn-sm" data-kitcopy="${i}">📋 Copy</button></details>`).join("")}
+      ${K.fund ? `<h4 class="kit-h">💜 Fundraiser tracker</h4><div class="off-grid">
+        <label class="off-f"><span class="meal-lab">Goal</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="goal" value="${esc(F.goal ?? "")}" placeholder="$"></label>
+        <label class="off-f"><span class="meal-lab">Raised so far</span><input class="input" type="number" inputmode="decimal" min="0" data-kitfund="raised" value="${esc(F.raised ?? "")}" placeholder="$"></label>
+        <label class="off-f wide"><span class="meal-lab">Matching sponsor (optional)</span><input class="input" maxlength="60" data-kitfund="sponsor" value="${esc(F.sponsor || "")}" placeholder="e.g. Main Street Bakery"></label></div>
+        <label class="kit-chk"><input type="checkbox" data-kitfund="match" ${F.match ? "checked" : ""}> The sponsor matches every dollar</label>
+        <div id="kitMeter">${kitMeterHtml()}</div>` : ""}
+      ${K.spot ? `<h4 class="kit-h">🌟 Spotlight</h4><p class="host-rem">Add the people you want to celebrate. Print a certificate for each one.</p>
+        ${spot.map(p => `<div class="off-cost"><div><b>${esc(p.name)}</b>${p.why ? `<small>${esc(p.why)}</small>` : ""}</div><span></span><button type="button" class="icon-btn" data-spotdel="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></div>`).join("")}
+        <form class="org-ev-form" id="kitSpotForm" autocomplete="off"><div class="org-addr-row"><input class="input" name="name" placeholder="Name" maxlength="40"><input class="input" name="why" placeholder="${esc(K.spot.ph)}" maxlength="90"></div><button class="btn btn-ghost btn-block" type="submit">＋ Add</button></form>
+        ${spot.length ? `<button type="button" class="btn btn-red btn-block" data-print="oycert" style="margin-top:8px">🖨️ Print the certificates</button>` : ""}` : ""}
+      ${K.fair ? `<h4 class="kit-h">⚖️ Fairness check</h4><div class="kit-fair">${K.fair.map((f, i) => `<button type="button" class="chip${fair[i] ? " on" : ""}" data-kitfair="${i}">${fair[i] ? "✓ " : ""}${esc(f)}</button>`).join("")}</div>` : ""}
+      ${K.card ? `<h4 class="kit-h">💌 Cards & invitations</h4><p class="host-rem">${K.card}</p>` : ""}</div>`;
+  }
+  $("#view-office").addEventListener("input", e => {
+    const k = e.target.dataset && e.target.dataset.kitfund; if (!k || k === "match") return;
+    off.fund = off.fund || {}; off.fund[k] = e.target.value; saveOff();
+    const m = document.getElementById("kitMeter"); if (m) m.innerHTML = kitMeterHtml();
+  });
+  $("#view-office").addEventListener("change", e => {
+    const k = e.target.dataset && e.target.dataset.kitfund; if (!k) return;
+    off.fund = off.fund || {}; off.fund[k] = k === "match" ? (e.target.checked ? 1 : 0) : e.target.value; saveOff();
+    const m = document.getElementById("kitMeter"); if (m) m.innerHTML = kitMeterHtml();
+  });
+  $("#view-office").addEventListener("submit", e => {
+    if (e.target.id !== "kitSpotForm") return; e.preventDefault();
+    const f = e.target, n = f.name.value.trim(); if (!n) { toast("✏️ Add a name first"); return; }
+    off.spot = off.spot || []; off.spot.push({ id: uid(), name: n, why: f.why.value.trim() }); saveOff(); renderOffice(); toast("🌟 Added");
+  });
   function oyDoc(key) {
     const e = off.ev, T = oyType(off.oyType || "holiday");
     const base = `.oy{font-family:Georgia,serif;color:#222} .oy h1{color:#1E3A2F;margin:0} .oy small{font:9pt sans-serif;color:#8a6d3b;letter-spacing:.08em;text-transform:uppercase}`;
@@ -16278,6 +16374,11 @@ const PC_DESIGNS = [
       const rows = Array.from({ length: 18 }, () => `<tr><td></td><td></td></tr>`).join("");
       return { noBrand: 1, title: "Sign-up sheet", margin: 0.6, file: "Sign-Up-Sheet", css: base + ` .oy h1{font-size:24pt} .oy table{width:100%;border-collapse:collapse;margin-top:6mm} .oy th{text-align:left;font:600 9pt sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6d3b;border-bottom:2px solid #B8935A;padding:4px} .oy td{height:11mm;border-bottom:1px solid #ccc} .oy td:first-child{width:50%}`,
         html: `<div class="oy"><h1>${esc(e.name || T.name)}</h1><p>${[e.date ? offDate(e.date) : "", e.start ? offTime(e.start) : "", e.venue].filter(Boolean).map(esc).join(" · ")}</p><table><tr><th>Name</th><th>Bringing or notes</th></tr>${rows}</table></div>` };
+    }
+    if (key === "oycert") {
+      const K = oyKit(), S = (K && K.spot) || { title: "Certificate", line: "With thanks to" }, L = off.spot || []; if (!L.length) return { error: "Add someone to the spotlight first" };
+      return { noBrand: 1, title: "Certificates", margin: 0.5, file: "Certificates", css: base + ` .ct{border:3px double #6b3fa0;padding:16mm 12mm;text-align:center;height:230mm;box-sizing:border-box;page-break-after:always;display:flex;flex-direction:column;justify-content:center} .ct:last-child{page-break-after:auto} .oy.ct h1{font-size:34pt !important;letter-spacing:0 !important;line-height:1.15 !important;color:#5B2A86 !important;font-weight:400 !important;margin:6mm 0 !important;font-family:'Great Vibes',Georgia,serif !important;border:0 !important} .oy.ct{border-color:#6b3fa0 !important} .ct .nm{font-size:30pt;margin:8mm 0 4mm;border-bottom:1px solid #c9a24a;display:inline-block;padding:0 10mm 2mm} .ct p{font-size:14pt;line-height:1.5;margin:3mm 0} .ct .why{font-style:italic;color:#444}`,
+        html: L.map(p => `<div class="oy ct"><small>${esc(off.ev.name || "")}</small><h1>${esc(S.title)}</h1><p>${esc(S.line)}</p><div><span class="nm">${esc(p.name)}</span></div>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}<p style="margin-top:12mm">${esc((typeof familyTitle === "function" && typeof family !== "undefined" ? familyTitle(family) : "") || "")}${off.ev.date ? " · " + esc(offDate(off.ev.date)) : ""}</p></div>`).join("") };
     }
     const [, pid, kind] = key.split(":"), p = oy.people.find(x => x.id === pid); if (!p) return { error: "That person is no longer on your team list" };
     const m = oyMilestones(366).find(x => x.p.id === pid && x.kind === kind), line = kind === "bday" ? "Happy Birthday" : m && m.n ? `Congratulations on ${m.n} ${m.n === 1 ? "year" : "years"}` : "Thank you";
@@ -16413,6 +16514,7 @@ const PC_DESIGNS = [
       ${offAlcCardHtml()}
       <div class="card pt-card"><h3>✨ What's planned</h3><div class="apps-filters">${offActList().map(([k, l]) => `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`).join("")}</div>
         ${off.acts.gifts ? `<div class="off-grid" style="margin-top:8px">${fld("giftLimit", "Gift exchange limit", "number", "$")}</div>` : ""}</div>
+      ${oyKitHtml()}
       <div class="card pt-card"><h3>💵 Costs & vendors</h3>
         ${off.costs.map(c => `<div class="off-cost" data-oc="${c.id}"><div><b>${esc(c.type)}</b>${c.name ? ` · ${esc(c.name)}` : ""}${c.contact ? `<small>📞 ${esc(c.contact)}</small>` : ""}${offOrderHtml(c)}</div><span>${money(+c.cost || 0)}</span><button type="button" class="icon-btn" data-ocdel aria-label="Remove">✕</button>
           <div class="oc-pay">${+c.paid > 0 ? `<span>✦ ${money(+c.paid)} paid, in your Budget</span><button type="button" class="of-lnk" data-ocunpay>Remove from Budget</button>` : `<input class="input oc-amt" inputmode="decimal" placeholder="Paid? Type the real cost" aria-label="Actual cost paid"><button type="button" class="of-lnk" data-ocpay>Add to Budget</button>`}</div></div>`).join("") || `<p class="host-rem">Add the venue, caterer, drinks, prizes… Vendors' names and numbers are kept for next year too.</p>`}
@@ -16628,6 +16730,7 @@ const PC_DESIGNS = [
     if (off.acts.booth) add(S + 15, "Photo booth opens");
     let t = S + 20;
     if (F) { add(t, "Food is served"); t += 40; }
+    (oyKit() ? oyKit().acts : []).forEach(a => { if (off.acts[a[0]] && t < E - 30) { add(t, a[2]); t += 25; } });
     [["games", "Games and icebreakers"], ["teamb", "Team-building activity"], ["sweater", "Ugly sweater contest and voting"], ["gifts", "Gift exchange"], ["elephant", "White elephant gift swap"], ["awards", "Silly Office Awards"], ["charity", "Charity drive update and thank-you"]].forEach(([k, l]) => { if (off.acts[k] && t < E - 30) { add(t, l); t += 30; } });
     if (off.acts.santa) { const sv = off.santa || {}, label = "Santa visit and photos" + (sv.who ? ` (${sv.who})` : ""); if (sv.time) { const [a, b] = sv.time.split(":").map(Number); add(a * 60 + b, label); } else if (t < E - 30) { add(t, label); t += 30; } }
     add(E - 20, "Thank everyone, group photo and leftovers");
@@ -16906,7 +17009,15 @@ const PC_DESIGNS = [
       if (k === "partners" && !off.ev.dress) off.ev.dress = "Cocktail";
       document.body.classList.toggle("co-kids", k === "family"); saveOff(); renderOffice(); window.scrollTo({ top: 0 }); return;
     }
-    const ac = t.closest("[data-ofact]"); if (ac) { off.acts[ac.dataset.ofact] = off.acts[ac.dataset.ofact] ? 0 : 1; saveOff(); renderOffice(); return; }
+    const ac = t.closest("[data-ofact]"); if (ac) {
+      const k = ac.dataset.ofact; off.acts[k] = off.acts[k] ? 0 : 1;
+      const ka = oyKit() && oyKit().acts.find(a => a[0] === k);
+      if (ka && ka[3]) { const L = offChk(); if (off.acts[k]) { ka[3].forEach(([d, s2]) => { if (!L.some(x => x.t === s2)) L.push({ id: uid(), d, t: s2, done: 0, src: k }); }); L.sort((a, b) => b.d - a.d); toast("✅ Added to your checklist"); } else { for (let i = L.length - 1; i >= 0; i--) if (L[i].src === k && !L[i].done) L.splice(i, 1); } }
+      saveOff(); renderOffice(); return;
+    }
+    const kc = t.closest("[data-kitcopy]"); if (kc) { const P = oyKitPosts()[+kc.dataset.kitcopy]; if (P) { try { await navigator.clipboard.writeText(P[1]); toast("📋 Copied"); } catch (er) { toast("Couldn't copy. Press and hold the text to copy it."); } } return; }
+    const kf = t.closest("[data-kitfair]"); if (kf) { off.fair = off.fair || {}; off.fair[kf.dataset.kitfair] = off.fair[kf.dataset.kitfair] ? 0 : 1; saveOff(); renderOffice(); return; }
+    const kd = t.closest("[data-spotdel]"); if (kd) { off.spot = (off.spot || []).filter(x => x.id !== kd.dataset.spotdel); saveOff(); renderOffice(); return; }
     const od = t.closest("[data-ocdone]"); if (od) { const c = off.costs.find(x => x.id === od.dataset.ocdone); if (c) { c.ordered = !c.ordered; saveOff(); renderOffice(); renderCoDash(); } return; }
     const td = t.closest("[data-tmdel]"); if (td) { off.team = (off.team || []).filter(m => m.id !== td.closest("[data-tm]").dataset.tm); saveOff(); renderOffice(); return; }
     const pay = t.closest("[data-ocpay]"); if (pay) { const row = pay.closest("[data-oc]"), c = off.costs.find(x => x.id === row.dataset.oc), v = parseFloat(String(row.querySelector(".oc-amt").value).replace(/[^0-9.]/g, "")); if (!c) return; if (!isFinite(v) || v <= 0) { toast("💵 Type what you actually paid"); return; } c.paid = Math.round(v * 100) / 100; c.paidOn = c.paidOn || budToday(); saveOff(); renderOffice(); toast(`💵 ${money(c.paid)} added to your Budget`); return; }
@@ -17372,7 +17483,7 @@ const PC_DESIGNS = [
     else if (key === "survival") d = survivalDoc();
     else if (key === "selfcare") d = selfCareDoc();
     else if (key === "place") d = placeDoc();
-    else if (key === "oysign" || key === "oysheet" || key.startsWith("oycard:")) d = oyDoc(key);
+    else if (key === "oysign" || key === "oysheet" || key === "oycert" || key.startsWith("oycard:")) d = oyDoc(key);
     else if (key === "fridge") d = fridgeDoc();
     else if (key === "travel") d = travelDoc();
     else if (key === "planall") d = planAllDoc();
