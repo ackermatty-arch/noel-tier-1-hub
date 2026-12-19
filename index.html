@@ -16760,9 +16760,11 @@ const PC_DESIGNS = [
     const e = off.ev; return K.posts({ name: e.name || oyType(off.oyType).name, date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
   }
   // the event's name without food words, so picture searches don't fill up with food
-  const kitTheme = () => (oyType(off.oyType).name || "").replace(/\b(lunch(eon)?|potluck|brunch|cookout|dinner|breakfast|bbq or picnic|bbq|picnic|social|treat|send-off|kick-off|celebration|party|contest)\b/gi, " ").replace(/\s+(or|and)\s*$/i, "").replace(/\s{2,}/g, " ").trim();
+  const KIT_THEME = { costume: "Halloween", bbq: "Summer BBQ", donor: "Donor appreciation", yearend: "Year-end", icecream: "Ice cream social", drive: "Holiday food drive", holiday: "Holiday" };
+  const kitTheme = () => KIT_THEME[off.oyType] || (oyType(off.oyType).name || "").replace(/\b(lunch(eon)?|potluck|brunch|cookout|dinner|breakfast|bbq or picnic|bbq|picnic|social|treat|send-off|kick-off|clean-up|long-weekend|celebration|party|contest|appeal and tax receipts|and impact recap|moment of silence|thank-you)\b/gi, " ").replace(/\s+(or|and)\s*$/i, "").replace(/\s{2,}/g, " ").trim();
   // our own ideas are searched on their own; the everyday ones (potluck, games…) get the event's theme
-  const kitPicQ = (k, q) => OY_BASE_ACTS.includes(k) ? `${q} ${kitTheme()} office ideas` : `${q} ideas`;
+  const KIT_PIC = { potluck: "potluck food ideas", catered: "catering menu ideas", games: "office party games", booth: "photo booth ideas", music: "party music ideas", charity: "charity drive ideas" };
+  const kitPicQ = (k, q) => KIT_PIC[k] ? `${kitTheme()} ${KIT_PIC[k]}`.trim() : `${q} ideas`;
   const plainIdea = l => String(l).replace(/^[^A-Za-z0-9]+/, "").replace(/\s*\(.*?\)\s*$/, "").trim();
   function kitMeterHtml() {
     const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
