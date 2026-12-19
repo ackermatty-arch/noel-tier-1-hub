@@ -16724,6 +16724,10 @@ const PC_DESIGNS = [
     const K = oyKit(); if (!K) return [];
     const e = off.ev; return K.posts({ name: e.name || oyType(off.oyType).name, date: e.date, when: e.date ? offDate(e.date, { weekday: "long", month: "long", day: "numeric" }) : "", time: e.start ? offTime(e.start) : "", venue: e.venue || "", org: e.organizer || "", rsvp: "" });
   }
+  // the event's name without food words, so picture searches don't fill up with food
+  const kitTheme = () => (oyType(off.oyType).name || "").replace(/\b(lunch(eon)?|potluck|brunch|cookout|dinner|breakfast|bbq or picnic|bbq|picnic|social|treat|send-off|kick-off|celebration|party|contest)\b/gi, " ").replace(/\s+(or|and)\s*$/i, "").replace(/\s{2,}/g, " ").trim();
+  // our own ideas are searched on their own; the everyday ones (potluck, games…) get the event's theme
+  const kitPicQ = (k, q) => OY_BASE_ACTS.includes(k) ? `${q} ${kitTheme()} office ideas` : `${q} ideas`;
   const plainIdea = l => String(l).replace(/^[^A-Za-z0-9]+/, "").replace(/\s*\(.*?\)\s*$/, "").trim();
   function kitMeterHtml() {
     const F = off.fund || {}, goal = +F.goal || 0, raised = (+F.raised || 0) * (F.match ? 2 : 1), pct = goal ? Math.min(100, Math.round(raised / goal * 100)) : 0;
@@ -16915,8 +16919,8 @@ const PC_DESIGNS = [
         <form class="org-ev-form" id="offTeamForm" autocomplete="off"><div class="org-addr-row"><input class="input" name="name" placeholder="Name" maxlength="40"><select class="input" name="role">${["Venue", "Food", "Invites", "Decor", "Entertainment", "Photos", "Cleanup", "Budget"].map(r => `<option>${r}</option>`).join("")}</select><button class="btn btn-gold" type="submit">Add</button></div></form></div>
       ${offAlcCardHtml()}
       <div class="card pt-card"><h3>✨ What's planned</h3>${oyKit() && !oyKit().keep ? `<p class="host-rem">Tap what you'd like to do. Tap <span data-keep-emoji>📷</span> to see pictures of an idea, or <span data-keep-emoji>🛒</span> to find it in a store near you.</p>
-        <div class="kit-look"><button type="button" class="btn btn-ghost btn-sm" data-keep-emoji data-kitpic="${esc((off.ev.name || oyType(off.oyType).name) + " office event ideas")}">📷 See photo ideas ›</button><button type="button" class="btn btn-ghost btn-sm" data-kitetsy="${esc(oyType(off.oyType).name)}">Find it on Etsy ›</button></div>` : ""}
-        <div class="apps-filters">${offActList().map(([k, l]) => { const ch = `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`; if (!oyKit() || oyKit().keep) return ch; const q = plainIdea(l); return `<span class="kit-idea">${ch}<button type="button" class="kit-ic" data-keep-emoji data-kitpic="${esc(q + " " + oyType(off.oyType).name + " ideas")}" aria-label="Pictures of ${esc(q)}">📷</button>${KIT_SHOP[k] ? `<button type="button" class="kit-ic" data-keep-emoji data-kitshop="${esc(KIT_SHOP[k])}" aria-label="Find ${esc(q)} nearby">🛒</button>` : ""}</span>`; }).join("")}</div>
+        <div class="kit-look"><button type="button" class="btn btn-ghost btn-sm" data-keep-emoji data-kitpic="${esc(kitTheme() + " office celebration ideas")}">📷 See photo ideas ›</button><button type="button" class="btn btn-ghost btn-sm" data-kitetsy="${esc(oyType(off.oyType).name)}">Find it on Etsy ›</button></div>` : ""}
+        <div class="apps-filters">${offActList().map(([k, l]) => { const ch = `<button type="button" class="chip${off.acts[k] ? " on" : ""}" data-ofact="${k}">${off.acts[k] ? "✓ " : ""}${l}</button>`; if (!oyKit() || oyKit().keep) return ch; const q = plainIdea(l); return `<span class="kit-idea">${ch}<button type="button" class="kit-ic" data-keep-emoji data-kitpic="${esc(kitPicQ(k, q))}" aria-label="Pictures of ${esc(q)}">📷</button>${KIT_SHOP[k] ? `<button type="button" class="kit-ic" data-keep-emoji data-kitshop="${esc(KIT_SHOP[k])}" aria-label="Find ${esc(q)} nearby">🛒</button>` : ""}</span>`; }).join("")}</div>
         ${off.acts.gifts ? `<div class="off-grid" style="margin-top:8px">${fld("giftLimit", "Gift exchange limit", "number", "$")}</div>` : ""}</div>
       ${oyKitHtml()}
       <div class="card pt-card"><h3>💵 Costs & vendors</h3>
