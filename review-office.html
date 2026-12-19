@@ -689,6 +689,7 @@ input.bs-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%!import
 .inv .flip:focus-visible { outline: 3px solid #d4a537; outline-offset: 6px; border-radius: 20px; }
 .inv .flip-inner { position: relative; width: 100%; aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.3,.9,.3,1); }
 .inv .flip.open .flip-inner { transform: rotateY(180deg); }
+.oy-s .oy-sd { display: block; font-size: .78em; opacity: .75; margin-top: 2px; letter-spacing: .04em; }
 .kit-look { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .kit-idea { display: inline-flex; align-items: stretch; margin: 0 6px 8px 0; }
 .kit-idea .chip { margin: 0 !important; border-radius: 0; }
@@ -16592,16 +16593,53 @@ const PC_DESIGNS = [
   const OFF_QUICK = [[28, "Pick the date and time (ask the team if you need to)"], [28, "Set the budget: cost per person × number of people"], [21, "Book the venue or order the food"], [14, "Send the invite and ask about allergies and dietary needs"], [7, "Confirm the headcount and pay any deposits"], [2, "Reconfirm with the vendor and remind the team"], [0, "Event day: set up 30 minutes early and enjoy it"], [0, "Right after: thank the team and note what worked"]];
   const offChk = () => { if (off.quick) { if (!off.qchk) off.qchk = OFF_QUICK.map(([d, t]) => ({ id: uid(), d, t, done: 0 })); return off.qchk; } if (!off.chk) off.chk = oyType(off.oyType || "holiday").chk.map(([d, t]) => ({ id: uid(), d, t, done: 0 })); return off.chk; };
   const oyDue = c => off.ev.date ? oyAdd(off.ev.date, -c.d) : "";
+
+  // 📅 EVERY EVENT GETS ITS REAL DATE FOR THE YEAR (people can still change it)
+  const OYD = {
+    iso: d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+    d: (y, m, day) => new Date(y, m - 1, day, 12),
+    nth: (y, m, wd, n) => { const d = new Date(y, m - 1, 1, 12); d.setDate(1 + (wd - d.getDay() + 7) % 7 + (n - 1) * 7); return d; },     // nth weekday (0 = Sun) of a month
+    last: (y, m, wd) => { const d = new Date(y, m, 0, 12); d.setDate(d.getDate() - (d.getDay() - wd + 7) % 7); return d; },
+    add: (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; },
+    workBefore: d => { const x = OYD.add(d, -1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; },        // last work day before a holiday
+    weekday: d => d.getDay() === 6 ? OYD.add(d, -1) : d.getDay() === 0 ? OYD.add(d, -2) : d,                                              // a weekend date moves to the Friday before
+    easter: y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), dy = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, dy, 12); }
+  };
+  const OY_DATE = {
+    kickoff: y => OYD.nth(y, 1, 4, 2), kindness: y => OYD.weekday(OYD.d(y, 2, 17)), appreciation: y => OYD.nth(y, 3, 5, 1),
+    adminpros: y => OYD.add(OYD.last(y, 4, 6), -3), earth: y => OYD.weekday(OYD.d(y, 4, 22)), wellness: y => OYD.nth(y, 5, 1, 1),
+    pizza: y => OYD.last(y, 5, 5), bbq: y => OYD.nth(y, 6, 4, 3), icecream: y => OYD.nth(y, 7, 4, 3), learning: y => OYD.nth(y, 9, 3, 3),
+    easter: y => OYD.add(OYD.easter(y), -3), boss: y => OYD.weekday(OYD.d(y, 10, 16)), costume: y => OYD.weekday(OYD.d(y, 10, 31)),
+    thanksgiving: y => OYD.add(OYD.nth(y, 11, 4, 4), -2), drive: y => OYD.nth(y, 11, 1, 2), holiday: y => OYD.nth(y, 12, 5, 2),
+    donor: y => OYD.nth(y, 1, 2, 2), ngoday: y => OYD.weekday(OYD.d(y, 2, 27)), womensday: y => OYD.weekday(OYD.d(y, 3, 8)), springappeal: y => OYD.nth(y, 3, 2, 3),
+    volweek: y => OYD.add(OYD.nth(y, 4, 0, 3), 3), access: y => OYD.add(OYD.last(y, 5, 0), 1), indigenous: y => OYD.weekday(OYD.d(y, 6, 21)), gala: y => OYD.nth(y, 6, 5, 2),
+    fiscal: y => { const d = OYD.d(y, 6, 30); return d.getDay() === 6 ? OYD.add(d, -1) : d.getDay() === 0 ? OYD.add(d, -2) : d; },
+    npday: y => OYD.weekday(OYD.d(y, 8, 17)), charityday: y => OYD.weekday(OYD.d(y, 9, 5)), orange: y => OYD.weekday(OYD.d(y, 9, 30)), mentalhealth: y => OYD.weekday(OYD.d(y, 10, 10)),
+    givingtuesday: y => OYD.add(OYD.nth(y, 11, 4, 4), 5), volday: y => OYD.weekday(OYD.d(y, 12, 5)), yearend: y => OYD.nth(y, 12, 1, 1),
+    canadaday: y => OYD.workBefore(OYD.d(y, 7, 1)), thanksgivingca: y => OYD.workBefore(OYD.nth(y, 10, 1, 2)), familyday: y => OYD.workBefore(OYD.nth(y, 2, 1, 3)),
+    victoria: y => { const d = OYD.d(y, 5, 24); d.setDate(24 - (d.getDay() + 6) % 7); return OYD.workBefore(d); }, labourca: y => OYD.workBefore(OYD.nth(y, 9, 1, 1)),
+    remembrance: y => OYD.weekday(OYD.d(y, 11, 11)), mlk: y => OYD.nth(y, 1, 1, 3), presidents: y => OYD.workBefore(OYD.nth(y, 2, 1, 3)), memorial: y => OYD.workBefore(OYD.last(y, 5, 1)),
+    juneteenth: y => OYD.weekday(OYD.d(y, 6, 19)), july4: y => OYD.workBefore(OYD.d(y, 7, 4)), laborus: y => OYD.workBefore(OYD.nth(y, 9, 1, 1)), veterans: y => OYD.weekday(OYD.d(y, 11, 11))
+  };
+  const oyAutoDate = (id, y) => OY_DATE[id] ? OYD.iso(OY_DATE[id](y)) : "";
+  const oyShort = iso => iso ? new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "";
+  // events added before dates came in get theirs now
+  function oyFillDates() {
+    let ch = 0; oy.events.forEach(e => {
+      if (e.date || !OY_DATE[e.type]) return; const d = oyAutoDate(e.type, e.year || oy.year); e.date = d; e.month = +d.slice(5, 7); ch = 1;
+      if (e.id === oy.active && off.ev && !off.ev.date) off.ev.date = d; else if (e.snap && e.snap.ev && !e.snap.ev.date) e.snap.ev.date = d;
+    }); if (ch) { saveOy(); if (off.ev) saveOff(); }
+  }
   function oyMake(typeId, o) {
     o = o || {}; oySyncCur(); const T = oyType(typeId), cur = oy.events.find(x => x.id === oy.active); if (cur) cur.snap = oyCopy(off);
     const id = uid(), base = o.base, acts = {}; T.acts.forEach(k => { acts[k] = 1; });
     const wantQuick = base ? !!base.quick : T.id !== "holiday";
-    const n = { quick: wantQuick, tab: "event", oyType: T.id, ev: Object.assign({ name: o.name || T.name, date: o.date || "", start: T.start, end: T.end, venue: "", address: "", headcount: 20, budget: 0, theme: T.theme || "", dress: "", giftLimit: 25, organizer: "", approver: "", approverEmail: "", notes: "" },
+    const n = { quick: wantQuick, tab: "event", oyType: T.id, ev: Object.assign({ name: o.name || T.name, date: o.date || oyAutoDate(T.id, o.year || oy.year), start: T.start, end: T.end, venue: "", address: "", headcount: 20, budget: 0, theme: T.theme || "", dress: "", giftLimit: 25, organizer: "", approver: "", approverEmail: "", notes: "" },
         { organizer: off.ev.organizer, approver: off.ev.approver, approverEmail: off.ev.approverEmail, headcount: off.ev.headcount, giftLimit: off.ev.giftLimit }, { who: "staff" }),
       acts, costs: [], appr: { status: "draft", log: [], followDays: 3 }, pot: [], awards: OFF_AWARDS.slice(0, 8).map(t => ({ id: uid(), t, w: "" })), wrap: { worked: "", change: "" }, past: off.past || [], fired: {},
       chk: T.chk.map(([d, t]) => ({ id: uid(), d, t, done: 0 })), guests: (off.guests || []).map(g => Object.assign({}, g, { status: "pending" })) };
     if (base) { Object.assign(n.ev, { venue: base.ev.venue, address: base.ev.address, headcount: base.ev.headcount, theme: base.ev.theme, dress: base.ev.dress, giftLimit: base.ev.giftLimit, who: base.ev.who || "staff" }); n.acts = oyCopy(base.acts || {}); n.costs = (base.costs || []).map(c => Object.assign({}, c, { id: uid(), ordered: 0, orderBy: "" })); }
-    oy.events.push({ id, type: T.id, name: n.ev.name, date: n.ev.date, month: o.month || T.m || (new Date().getMonth() + 1), year: o.year || oy.year, snap: null });
+    oy.events.push({ id, type: T.id, name: n.ev.name, date: n.ev.date, month: (n.ev.date ? +n.ev.date.slice(5, 7) : 0) || o.month || T.m || (new Date().getMonth() + 1), year: o.year || oy.year, snap: null });
     oy.active = id; off = n; saveOy(); saveOff(); offSync(); offScreen = "build"; document.body.classList.toggle("co-kids", n.ev.who === "family");
   }
 
@@ -16628,7 +16666,7 @@ const PC_DESIGNS = [
   }
   function oyRepeat(id) {
     const e = oy.events.find(x => x.id === id); if (!e) return; const src = id === oy.active ? off : e.snap; if (!src) return;
-    const date = e.date ? oyAdd(e.date, 365) : "", y = e.date ? +date.slice(0, 4) : (e.year || oy.year) + 1;
+    const y = (e.year || (e.date ? +e.date.slice(0, 4) : oy.year)) + 1, date = OY_DATE[e.type] ? oyAutoDate(e.type, y) : e.date ? oyAdd(e.date, 365) : "";
     oyMake(e.type, { base: src, date, month: e.month, year: y, name: src.ev.name }); oy.year = y; saveOy(); renderOffice(); window.scrollTo(0, 0); toast("🔁 Planned again for " + y + ". Vendors and the room are copied over");
   }
   function oyRemove(id) {
@@ -16684,6 +16722,7 @@ const PC_DESIGNS = [
   }
   // ---------- 🗓️ calendar ----------
   function oyCalHtml() {
+    oyFillDates();
     const Y = oy.year, now = new Date(), curM = now.getFullYear() === Y ? now.getMonth() + 1 : 0, evs = oy.events.filter(e => e.year === Y), used = new Set(evs.map(e => e.type));
     const soon = oy.events.filter(e => e.date && oyIn(e.date) >= 0 && oyIn(e.date) <= 30).sort((a, b) => a.date < b.date ? -1 : 1);
     return `${soon.length ? `<div class="card pt-card oy-soonbox"><h3>⏰ Coming up</h3>${soon.map(e => `<button type="button" class="oy-soon" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${oyDay(e.date)} · ${oyIn(e.date) === 0 ? "today" : "in " + oyIn(e.date) + " days"}</small></button>`).join("")}</div>` : ""}
@@ -16691,9 +16730,9 @@ const PC_DESIGNS = [
       <p class="host-rem">Tap an event to open it. Tap a suggestion to add it to your year, with a ready checklist.</p>
       <div class="off-sub">${[["CA", "🇨🇦 Canada"], ["US", "🇺🇸 U.S."], ["OT", "🌍 Other"]].map(([k, l]) => `<button type="button" class="chip${(window.hubCountry ? window.hubCountry() : "CA") === k ? " on" : ""}" data-oycc="${k}">${l}</button>`).join("")}</div>
       <div class="off-sub"><button type="button" class="chip${oy.np ? " on" : ""}" data-oynp aria-pressed="${oy.np ? "true" : "false"}">🤝 Non-profit dates: ${oy.np ? "On" : "Off"}</button></div>
-      <div class="oy-year">${OY_MONTHS.map((mn, i) => { const m = i + 1, here = evs.filter(e => e.month === m), CC = window.hubCountry ? window.hubCountry() : "CA", sug = OY_TYPES.filter(t => t.m === m && !used.has(t.id) && (!t.np || oy.np) && (!t.c || t.c.split(" ").includes(CC)));
+      <div class="oy-year">${OY_MONTHS.map((mn, i) => { const m = i + 1, here = evs.filter(e => e.month === m), CC = window.hubCountry ? window.hubCountry() : "CA", sug = OY_TYPES.filter(t => (OY_DATE[t.id] ? +oyAutoDate(t.id, Y).slice(5, 7) : t.m) === m && !used.has(t.id) && (!t.np || oy.np) && (!t.c || t.c.split(" ").includes(CC))).sort((a, b) => (oyAutoDate(a.id, Y) || "9").localeCompare(oyAutoDate(b.id, Y) || "9"));
         return `<div class="oy-m${m === curM ? " now" : ""}"><h4>${mn}</h4>${here.map(e => `<div class="oy-e${e.id === oy.active ? " on" : ""}"><button type="button" data-oyopen="${e.id}"><b>${esc(e.name)}</b><small>${e.date ? oyDay(e.date) : "date not set"} · ${money(oyCost(e))}</small></button>${e.id === oy.active ? "" : `<button type="button" class="icon-btn" data-oyrm="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button>`}</div>${Y <= now.getFullYear() ? `<button type="button" class="classy-link oy-rep" data-oyrep="${e.id}">Plan again in ${Y + 1}</button>` : ""}`).join("")}
-          ${sug.map(t => `<button type="button" class="oy-s" data-oyadd="${t.id}" data-oym="${m}"${t.hint ? ` title="${esc(t.hint)}"` : ""}>+ ${esc(t.name)}</button>`).join("")}</div>`; }).join("")}</div>
+          ${sug.map(t => `<button type="button" class="oy-s" data-oyadd="${t.id}" data-oym="${m}"${t.hint ? ` title="${esc(t.hint)}"` : ""}>+ ${esc(t.name)}${OY_DATE[t.id] ? `<small class="oy-sd">${oyShort(oyAutoDate(t.id, Y))}</small>` : ""}</button>`).join("")}</div>`; }).join("")}</div>
       <form class="card pt-card org-ev-form" id="oyAddForm" autocomplete="off"><h3>➕ Add my own</h3>
         <input class="input" name="name" maxlength="50" placeholder="Event name, e.g. Team trivia afternoon">
         <div class="org-addr-row"><select class="input" name="type" aria-label="Starter checklist">${OY_TYPES.map(t => `<option value="${t.id}"${t.id === "custom" ? " selected" : ""}>${t.id === "custom" ? "Basic checklist" : esc(t.name) + " checklist"}</option>`).join("")}</select><select class="input" name="month" aria-label="Month">${OY_MONTHS.map((m, i) => `<option value="${i + 1}"${i === now.getMonth() ? " selected" : ""}>${m}</option>`).join("")}</select></div>
